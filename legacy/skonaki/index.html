@@ -1,0 +1,262 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Σκονάκι Θεωρίας Α΄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Commissioner:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --paper:#f7f8f6; --card:#ffffff; --ink:#1d2433; --muted:#5d6577; --line:#d9dde3;
+  --accent:#2f4fa2; --accent-soft:#e7ecf8; --mark:#b3412f; --mark-soft:#f7e6e2;
+  --serif:"Literata",Georgia,serif; --sans:"Commissioner","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#12151c; --card:#1a1e28; --ink:#e6e9f0; --muted:#9aa2b3; --line:#2d3342;
+    --accent:#8ea8ec; --accent-soft:#232c44; --mark:#ec907f; --mark-soft:#3a2420;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#12151c; --card:#1a1e28; --ink:#e6e9f0; --muted:#9aa2b3; --line:#2d3342;
+  --accent:#8ea8ec; --accent-soft:#232c44; --mark:#ec907f; --mark-soft:#3a2420;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:20px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(26px,4vw,36px);margin:0;line-height:1.15;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+section.wide{grid-column:1/-1}
+h2{font-family:var(--serif);font-weight:700;font-size:19px;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
+h2 small{font-family:var(--sans);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h3{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+p{margin:6px 0}
+ul{margin:4px 0;padding-left:18px} li{margin:3px 0}
+b{font-weight:600}
+.mono{font-family:var(--mono);font-size:13.5px}
+.tip{background:var(--mark-soft);color:var(--ink);border-left:3px solid var(--mark);padding:8px 12px;border-radius:0 4px 4px 0;margin-top:10px;font-size:14px}
+.tip b{color:var(--mark)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+.staves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 24px}
+.staves figure{margin:0}
+.staves figcaption{font-weight:600;margin-bottom:2px}
+.staves figcaption span{font-weight:400;color:var(--muted);font-size:13.5px}
+svg{display:block;width:100%;height:auto;max-width:100%}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.steps span{font-family:var(--mono);font-size:13px;padding:3px 8px;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
+.steps span.h{background:var(--mark-soft);color:var(--mark)}
+.dur{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:14px}
+.bar{height:10px;border-radius:2px;background:var(--accent)}
+.meters{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.meters .mono{color:var(--accent)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 24px}
+dl{margin:0} dt{font-style:italic;font-weight:600;display:inline} dd{display:inline;margin:0;color:var(--muted)} dd::before{content:" — "}
+.terms div{padding:2px 0}
+footer{margin-top:18px;color:var(--muted);font-size:13px}
+@media print{
+  body{background:#fff;color:#000;font-size:12px}
+  .wrap{padding:0;max-width:none}
+  section{break-inside:avoid;border-color:#bbb}
+}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Σκονάκι Θεωρίας Α΄ έτους</h1>
+  <p>Όλα όσα θεωρούνται δεδομένα στο Β΄ έτος, σε μία σελίδα</p>
+</header>
+
+<div class="grid">
+
+<section class="wide">
+  <h2><small>Ανάγνωση</small> Κλειδιά Σολ &amp; Φα</h2>
+  <div class="staves">
+    <figure>
+      <figcaption>Κλειδί Σολ <span>· ξεκινά στη 2η γραμμή = Σολ</span></figcaption>
+      <svg viewBox="0 0 340 100" role="img" aria-label="Νότες στο κλειδί Σολ από Μι έως Φα">
+        <g stroke="var(--muted)" stroke-width="1">
+          <line x1="10" y1="20" x2="330" y2="20"/><line x1="10" y1="30" x2="330" y2="30"/><line x1="10" y1="40" x2="330" y2="40"/><line x1="10" y1="50" x2="330" y2="50"/><line x1="10" y1="60" x2="330" y2="60"/>
+        </g>
+        <g id="notesT"></g>
+      </svg>
+      <p class="mono">Γραμμές: Μι Σολ Σι Ρε Φα · Διαστήματα: Φα Λα Ντο Μι</p>
+    </figure>
+    <figure>
+      <figcaption>Κλειδί Φα <span>· οι δύο τελείες γύρω από την 4η γραμμή = Φα</span></figcaption>
+      <svg viewBox="0 0 340 100" role="img" aria-label="Νότες στο κλειδί Φα από Σολ έως Λα">
+        <g stroke="var(--muted)" stroke-width="1">
+          <line x1="10" y1="20" x2="330" y2="20"/><line x1="10" y1="30" x2="330" y2="30"/><line x1="10" y1="40" x2="330" y2="40"/><line x1="10" y1="50" x2="330" y2="50"/><line x1="10" y1="60" x2="330" y2="60"/>
+        </g>
+        <g id="notesB"></g>
+      </svg>
+      <p class="mono">Γραμμές: Σολ Σι Ρε Φα Λα · Διαστήματα: Λα Ντο Μι Σολ</p>
+    </figure>
+  </div>
+  <div class="tip"><b>Κεντρικό Ντο:</b> 1 βοηθητική γραμμή κάτω από το κλειδί Σολ = 1 βοηθητική γραμμή πάνω από το κλειδί Φα. Φθόγγοι: Ντο Ρε Μι Φα Σολ Λα Σι (και πάλι Ντο).</div>
+</section>
+
+<section>
+  <h2><small>Ρυθμός</small> Αξίες</h2>
+  <div class="dur">
+    <span>Ολόκληρο</span><div class="bar" style="width:100%"></div><span class="mono">4</span>
+    <span>Μισό</span><div class="bar" style="width:50%"></div><span class="mono">2</span>
+    <span>Τέταρτο</span><div class="bar" style="width:25%"></div><span class="mono">1</span>
+    <span>Όγδοο</span><div class="bar" style="width:12.5%"></div><span class="mono">½</span>
+    <span>Δέκατο έκτο</span><div class="bar" style="width:6.25%"></div><span class="mono">¼</span>
+  </div>
+  <p style="color:var(--muted);font-size:13px">Χρόνοι μετρημένοι σε τέταρτα. Κάθε αξία έχει την αντίστοιχη παύση ίδιας διάρκειας.</p>
+  <h3>Κανόνες</h3>
+  <ul>
+    <li><b>Τελεία</b>: + το μισό της αξίας (μισό με τελεία = 3, τέταρτο με τελεία = 1½)</li>
+    <li><b>Σύζευξη</b>: ενώνει <i>ίδιους</i> φθόγγους και προσθέτει τις διάρκειες</li>
+    <li><b>Legato</b> (τόξο): ενώνει <i>διαφορετικούς</i> φθόγγους, παίζονται δεμένα</li>
+  </ul>
+</section>
+
+<section>
+  <h2><small>Ρυθμός</small> Μέτρα</h2>
+  <p>Πάνω αριθμός = πόσοι χρόνοι · κάτω = ποια αξία είναι ο χρόνος (4 = τέταρτο).</p>
+  <div class="meters">
+    <span class="mono">2/4</span><span>Ι – α</span>
+    <span class="mono">3/4</span><span>Ι – α – α</span>
+    <span class="mono">4/4 (C)</span><span>Ι – α – μι – α</span>
+    <span class="mono">2/2 (¢)</span><span>Ι – α (χρόνος = μισό)</span>
+  </div>
+  <p style="color:var(--muted);font-size:13px">Ι = ισχυρός · α = ασθενής · μι = μέσος ισχυρός</p>
+  <div class="tip"><b>Συμπλήρωση μέτρων:</b> άθροισε τους χρόνους κάθε μέτρου· πρέπει να ισούται με τον πάνω αριθμό. Η διαστολή (κάθετη γραμμή) μπαίνει μόλις γεμίσει.</div>
+</section>
+
+<section>
+  <h2><small>Φθόγγοι</small> Αλλοιώσεις &amp; αποστάσεις</h2>
+  <ul>
+    <li><b>♯ δίεση</b>: +1 ημιτόνιο · <b>♭ ύφεση</b>: −1 ημιτόνιο · <b>♮ αναίρεση</b>: ακυρώνει</li>
+    <li>Η συμπτωματική αλλοίωση ισχύει <b>ως το τέλος του μέτρου</b>, στο ίδιο τονικό ύψος</li>
+    <li>Ο <b>οπλισμός</b> (στην αρχή) ισχύει σε όλο το κομμάτι</li>
+    <li><b>Τόνος</b> = 2 ημιτόνια</li>
+    <li>Φυσικά ημιτόνια: <b>Μι–Φα</b> και <b>Σι–Ντο</b> (χωρίς μαύρο πλήκτρο ανάμεσα)</li>
+    <li><b>Εναρμόνιοι</b>: ίδιος ήχος, άλλο όνομα (Φα♯ = Σολ♭, Μι♯ = Φα)</li>
+  </ul>
+</section>
+
+<section>
+  <h2><small>Κλίμακες</small> Δομή</h2>
+  <h3>Μείζονα</h3>
+  <div class="steps"><span>Τ</span><span>Τ</span><span class="h">Η</span><span>Τ</span><span>Τ</span><span>Τ</span><span class="h">Η</span></div>
+  <h3>Φυσική ελάσσονα</h3>
+  <div class="steps"><span>Τ</span><span class="h">Η</span><span>Τ</span><span>Τ</span><span class="h">Η</span><span>Τ</span><span>Τ</span></div>
+  <p style="font-size:14px"><b>Αρμονική ελάσσονα</b>: ίδια με τη φυσική, με ανυψωμένη 7η βαθμίδα (λα ελ. → Σολ♯).</p>
+  <h3>Βαθμίδες</h3>
+  <p style="font-size:14px">I τονική · II υπερτονική · III μέση · IV υποδεσπόζουσα · <b>V δεσπόζουσα</b> · VI υπερδεσπόζουσα · VII προσαγωγέας</p>
+</section>
+
+<section class="wide">
+  <h2><small>Κλίμακες</small> Οπλισμοί &amp; σχετικές ελάσσονες</h2>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Μείζονα</th><th>Οπλισμός</th><th>Αλλοιώσεις</th><th>Σχετική ελάσσονα</th></tr></thead>
+    <tbody>
+      <tr><td><b>Ντο</b></td><td class="mono">—</td><td>καμία</td><td>λα</td></tr>
+      <tr><td><b>Σολ</b></td><td class="mono">1♯</td><td>Φα♯</td><td>μι</td></tr>
+      <tr><td><b>Ρε</b></td><td class="mono">2♯</td><td>Φα♯ Ντο♯</td><td>σι</td></tr>
+      <tr><td><b>Λα</b></td><td class="mono">3♯</td><td>Φα♯ Ντο♯ Σολ♯</td><td>φα♯</td></tr>
+      <tr><td><b>Φα</b></td><td class="mono">1♭</td><td>Σι♭</td><td>ρε</td></tr>
+      <tr><td><b>Σι♭</b></td><td class="mono">2♭</td><td>Σι♭ Μι♭</td><td>σολ</td></tr>
+      <tr><td><b>Μι♭</b></td><td class="mono">3♭</td><td>Σι♭ Μι♭ Λα♭</td><td>ντο</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="grid" style="margin-top:12px;gap:12px">
+    <div class="tip" style="margin:0"><b>Σειρά διέσεων:</b> <span class="mono">Φα Ντο Σολ Ρε Λα Μι Σι</span><br>Τονική = τελευταία δίεση + 1 ημιτόνιο.</div>
+    <div class="tip" style="margin:0"><b>Σειρά υφέσεων:</b> <span class="mono">Σι Μι Λα Ρε Σολ Ντο Φα</span><br>Τονική = η προτελευταία ύφεση (1♭ → Φα).</div>
+    <div class="tip" style="margin:0"><b>Σχετική ελάσσονα:</b> 6η βαθμίδα της μείζονας (ή 3 ημιτόνια κάτω). Ίδιος οπλισμός.</div>
+  </div>
+</section>
+
+<section>
+  <h2><small>Διαστήματα</small> Μέτρηση</h2>
+  <p>Μετράς <b>και τις δύο</b> νότες: Ντο→Μι = Ντο, Ρε, Μι = <b>3η</b>.</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Από Ντο</th><th>Διάστημα</th><th>Ημιτόνια</th></tr></thead>
+    <tbody>
+      <tr><td>Ντο–Ρε</td><td>2η μεγάλη</td><td class="mono">2</td></tr>
+      <tr><td>Ντο–Μι</td><td>3η μεγάλη</td><td class="mono">4</td></tr>
+      <tr><td>Ντο–Φα</td><td>4η καθαρή</td><td class="mono">5</td></tr>
+      <tr><td>Ντο–Σολ</td><td>5η καθαρή</td><td class="mono">7</td></tr>
+      <tr><td>Ντο–Λα</td><td>6η μεγάλη</td><td class="mono">9</td></tr>
+      <tr><td>Ντο–Σι</td><td>7η μεγάλη</td><td class="mono">11</td></tr>
+      <tr><td>Ντο–Ντο</td><td>8η καθαρή</td><td class="mono">12</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="font-size:14px;color:var(--muted)">Μικρή = μεγάλη − 1 ημιτόνιο (π.χ. Ντο–Μι♭ = 3η μικρή, 3 ημιτόνια). Οι 4η, 5η, 8η λέγονται καθαρές.</p>
+</section>
+
+<section>
+  <h2><small>Όροι</small> Ρυθμική αγωγή</h2>
+  <dl class="terms" style="grid-template-columns:1fr">
+    <div><dt>Largo</dt><dd>πολύ αργά, πλατιά</dd></div>
+    <div><dt>Adagio</dt><dd>αργά</dd></div>
+    <div><dt>Andante</dt><dd>με ρυθμό βαδίσματος</dd></div>
+    <div><dt>Moderato</dt><dd>μέτρια</dd></div>
+    <div><dt>Allegro</dt><dd>γρήγορα, ζωηρά</dd></div>
+    <div><dt>Presto</dt><dd>πολύ γρήγορα</dd></div>
+    <div><dt>ritardando (rit.)</dt><dd>επιβραδύνοντας</dd></div>
+    <div><dt>accelerando (accel.)</dt><dd>επιταχύνοντας</dd></div>
+    <div><dt>a tempo</dt><dd>επιστροφή στον αρχικό ρυθμό</dd></div>
+  </dl>
+</section>
+
+<section>
+  <h2><small>Όροι</small> Δυναμική &amp; άρθρωση</h2>
+  <dl class="terms" style="grid-template-columns:1fr">
+    <div><dt>pp / p</dt><dd>πολύ σιγά / σιγά</dd></div>
+    <div><dt>mp / mf</dt><dd>μέτρια σιγά / μέτρια δυνατά</dd></div>
+    <div><dt>f / ff</dt><dd>δυνατά / πολύ δυνατά</dd></div>
+    <div><dt>crescendo (&lt;)</dt><dd>δυναμώνοντας</dd></div>
+    <div><dt>diminuendo (&gt;)</dt><dd>χαμηλώνοντας</dd></div>
+    <div><dt>legato</dt><dd>δεμένα</dd></div>
+    <div><dt>staccato (·)</dt><dd>κοφτά</dd></div>
+    <div><dt>κορώνα (𝄐)</dt><dd>κράτημα κατά βούληση</dd></div>
+  </dl>
+</section>
+
+<section>
+  <h2><small>Σημεία</small> Επαναλήψεις</h2>
+  <dl class="terms" style="grid-template-columns:1fr">
+    <div><dt>𝄆 … 𝄇</dt><dd>επανάληψη του τμήματος</dd></div>
+    <div><dt>1. / 2. volta</dt><dd>πρώτη και δεύτερη φορά, διαφορετικό τέλος</dd></div>
+    <div><dt>Da Capo (D.C.)</dt><dd>από την αρχή</dd></div>
+    <div><dt>Dal Segno (D.S.)</dt><dd>από το σημείο 𝄋</dd></div>
+    <div><dt>Fine</dt><dd>τέλος</dd></div>
+    <div><dt>D.C. al Fine</dt><dd>από την αρχή ως το Fine</dd></div>
+  </dl>
+  <div class="tip"><b>Διπλή διαστολή</b> = τέλος ενότητας · παχιά διπλή = τέλος κομματιού.</div>
+</section>
+
+</div>
+
+<footer>Η ύλη διαφέρει λίγο από ωδείο σε ωδείο· έλεγξε τη λίστα του δικού σου καθηγητή.</footer>
+</div>
+
+<script>
+(function(){
+  function draw(id, names){
+    var g=document.getElementById(id), ns="http://www.w3.org/2000/svg", out="";
+    names.forEach(function(n,i){
+      var x=40+i*34, y=60-5*i, onLine=(i%2===0);
+      out+='<ellipse cx="'+x+'" cy="'+y+'" rx="6.5" ry="4.6" transform="rotate(-20 '+x+' '+y+')" fill="'+(onLine?'var(--accent)':'var(--mark)')+'"/>';
+      out+='<text x="'+x+'" y="88" text-anchor="middle" font-size="11" font-family="Commissioner, sans-serif" fill="var(--ink)">'+n+'</text>';
+    });
+    g.innerHTML=out;
+  }
+  draw("notesT",["Μι","Φα","Σολ","Λα","Σι","Ντο","Ρε","Μι","Φα"]);
+  draw("notesB",["Σολ","Λα","Σι","Ντο","Ρε","Μι","Φα","Σολ","Λα"]);
+})();
+</script>
+
+</body></html>

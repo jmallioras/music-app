@@ -1,0 +1,256 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Δρόμος Πενταγράμμου</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f5f2e9; --card:#fffdf7; --ink:#231f19; --muted:#7a7264; --line:#c8bea9;
+  --accent:#3a6b52; --accent-soft:#e2ece4; --wrong:#a4402f; --wrong-soft:#f6e2db; --amber:#b8862f;
+  --serif:"Fraunces",Georgia,serif; --sans:"Work Sans","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#15130f; --card:#1e1c15; --ink:#ece6d8; --muted:#a39a86; --line:#4a4335;
+    --accent:#7fb89a; --accent-soft:#20302a; --wrong:#e08a72; --wrong-soft:#3b241d; --amber:#d9ab5c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#15130f; --card:#1e1c15; --ink:#ece6d8; --muted:#a39a86; --line:#4a4335;
+  --accent:#7fb89a; --accent-soft:#20302a; --wrong:#e08a72; --wrong-soft:#3b241d; --amber:#d9ab5c;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);margin:0}
+.wrap{max-width:640px;margin:0 auto;padding:24px 16px 40px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:2px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(24px,5vw,32px);margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted);font-size:14px}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 13px var(--sans);padding:7px 13px;border-radius:6px;cursor:pointer}
+.seg button.active{background:var(--accent);color:var(--card)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.stats{display:flex;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:74px;text-align:center}
+.stat b{display:block;font-family:var(--mono);font-size:19px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+.staffcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 8px}
+svg{display:block;width:100%;height:auto}
+#note{transition:cy .12s ease}
+#note,#stem,#ledger{transition:opacity .15s ease}
+
+.feedback{min-height:20px;text-align:center;font-size:14px;font-weight:600}
+.feedback.ok{color:var(--accent)}
+.feedback.no{color:var(--wrong)}
+
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
+.ans{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 4px 8px;font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.ans small{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.03em}
+.ans:hover{border-color:var(--accent)}
+.ans:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ans:active{transform:translateY(1px)}
+.ans.flash-ok{background:var(--accent-soft);border-color:var(--accent)}
+.ans.flash-no{background:var(--wrong-soft);border-color:var(--wrong)}
+
+.hint{text-align:center;color:var(--muted);font-size:12.5px}
+.hint b{color:var(--ink);font-family:var(--mono)}
+
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Δρόμος Πενταγράμμου</h1>
+    <p>Αναγνώρισε τον φθόγγο πριν χτυπήσει το μάτι σου δεύτερη φορά</p>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Κλειδί">
+      <button data-clef="treble" class="active">Σολ 𝄞</button>
+      <button data-clef="bass">Φα 𝄢</button>
+      <button data-clef="mixed">Μικτό</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="score">0</b><span>Σκορ</span></div>
+      <div class="stat"><b id="streak">0</b><span>Σερί</span></div>
+      <div class="stat"><b id="avg">—</b><span>Μέσος χρ.</span></div>
+    </div>
+  </div>
+
+  <div class="staffcard">
+    <svg id="staffsvg" viewBox="0 0 400 150" role="img" aria-label="Πεντάγραμμο με έναν φθόγγο προς αναγνώριση">
+      <g id="lines" stroke="var(--muted)" stroke-width="1.1"></g>
+      <text id="clefglyph" fill="var(--ink)" font-family="Georgia, 'Segoe UI Symbol', serif"></text>
+      <line id="ledger" x1="238" x2="282" stroke="var(--ink)" stroke-width="1.4" hidden></line>
+      <line id="stem" stroke="var(--ink)" stroke-width="1.6"></line>
+      <ellipse id="note" cx="260" rx="8" ry="5.6" fill="var(--ink)"></ellipse>
+    </svg>
+  </div>
+
+  <p class="feedback" id="feedback" aria-live="polite">&nbsp;</p>
+
+  <div class="answers" id="answers"></div>
+
+  <p class="hint">Πλήκτρα <b>C D E F G A B</b> για γρήγορη απάντηση · καλύτερη σερί: <b id="best">0</b></p>
+</div>
+
+<script>
+(function(){
+  var NAMES = ["Ντο","Ρε","Μι","Φα","Σολ","Λα","Σι"];
+  var KEYCODE = {KeyC:"Ντο",KeyD:"Ρε",KeyE:"Μι",KeyF:"Φα",KeyG:"Σολ",KeyA:"Λα",KeyB:"Σι"};
+  var LETTER = {"Ντο":"C","Ρε":"D","Μι":"E","Φα":"F","Σολ":"G","Λα":"A","Σι":"B"};
+
+  // step -2..10, diatonic position on staff (0 = bottom line)
+  var TREBLE = [
+    {n:"Ντο",o:4},{n:"Ρε",o:4},{n:"Μι",o:4},{n:"Φα",o:4},{n:"Σολ",o:4},{n:"Λα",o:4},{n:"Σι",o:4},
+    {n:"Ντο",o:5},{n:"Ρε",o:5},{n:"Μι",o:5},{n:"Φα",o:5},{n:"Σολ",o:5},{n:"Λα",o:5}
+  ];
+  var BASS = [
+    {n:"Μι",o:2},{n:"Φα",o:2},{n:"Σολ",o:2},{n:"Λα",o:2},{n:"Σι",o:2},{n:"Ντο",o:3},{n:"Ρε",o:3},
+    {n:"Μι",o:3},{n:"Φα",o:3},{n:"Σολ",o:3},{n:"Λα",o:3},{n:"Σι",o:3},{n:"Ντο",o:4}
+  ];
+
+  var clefMode = "treble";
+  var current = null; // {clef, step, n, o}
+  var score = 0, streak = 0, best = 0, avgMs = null, shownAt = 0, locked = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var linesG = $("lines"), clefGlyph = $("clefglyph"), ledger = $("ledger"),
+      stem = $("stem"), note = $("note"), feedback = $("feedback"),
+      answersEl = $("answers"), scoreEl = $("score"), streakEl = $("streak"),
+      avgEl = $("avg"), bestEl = $("best");
+
+  try {
+    var saved = localStorage.getItem("staffDrillBest");
+    if (saved) { best = parseInt(saved,10) || 0; bestEl.textContent = best; }
+  } catch(e){}
+
+  function yFor(step){ return 80 - 5*step; }
+
+  [40,50,60,70,80].forEach(function(y){
+    var l = document.createElementNS("http://www.w3.org/2000/svg","line");
+    l.setAttribute("x1","70"); l.setAttribute("x2","380");
+    l.setAttribute("y1",y); l.setAttribute("y2",y);
+    linesG.appendChild(l);
+  });
+
+  function buildAnswers(){
+    answersEl.innerHTML = "";
+    NAMES.forEach(function(n){
+      var b = document.createElement("button");
+      b.className = "ans"; b.type = "button"; b.dataset.name = n;
+      b.innerHTML = n + "<small>" + LETTER[n] + "</small>";
+      b.addEventListener("click", function(){ answer(n, b); });
+      answersEl.appendChild(b);
+    });
+  }
+  buildAnswers();
+
+  function setClef(mode){
+    clefMode = mode;
+    document.querySelectorAll(".seg button[data-clef]").forEach(function(b){
+      b.classList.toggle("active", b.dataset.clef === mode);
+    });
+    nextNote();
+  }
+  document.querySelectorAll(".seg button[data-clef]").forEach(function(b){
+    b.addEventListener("click", function(){ setClef(b.dataset.clef); });
+  });
+
+  function drawClefGlyph(clef){
+    if (clef === "treble"){
+      clefGlyph.textContent = "𝄞";
+      clefGlyph.setAttribute("x","82"); clefGlyph.setAttribute("y","92");
+      clefGlyph.setAttribute("font-size","96");
+    } else {
+      clefGlyph.textContent = "𝄢";
+      clefGlyph.setAttribute("x","82"); clefGlyph.setAttribute("y","70");
+      clefGlyph.setAttribute("font-size","54");
+    }
+  }
+
+  function nextNote(){
+    var clef = clefMode === "mixed" ? (Math.random() < 0.5 ? "treble" : "bass") : clefMode;
+    var arr = clef === "treble" ? TREBLE : BASS;
+    var idx = Math.floor(Math.random() * arr.length); // 0..12
+    var step = idx - 2;
+    var y = yFor(step);
+
+    drawClefGlyph(clef);
+
+    note.setAttribute("cy", y);
+    note.setAttribute("fill", "var(--ink)");
+    note.setAttribute("transform", "rotate(-18 260 " + y + ")");
+
+    var ledgerNeeded = (step === -2 || step === 10);
+    if (ledgerNeeded){
+      ledger.removeAttribute("hidden");
+      ledger.setAttribute("y1", y);
+      ledger.setAttribute("y2", y);
+    } else {
+      ledger.setAttribute("hidden", "");
+    }
+
+    var stemUp = step < 4;
+    var stemX = stemUp ? 267.5 : 252.5;
+    var stemY1 = y, stemY2 = stemUp ? y - 34 : y + 34;
+    stem.setAttribute("x1", stemX); stem.setAttribute("x2", stemX);
+    stem.setAttribute("y1", stemY1); stem.setAttribute("y2", stemY2);
+
+    current = { clef: clef, step: step, n: arr[idx].n, o: arr[idx].o };
+    locked = false;
+    shownAt = performance.now();
+    feedback.textContent = " ";
+    feedback.className = "feedback";
+    document.querySelectorAll(".ans").forEach(function(b){ b.classList.remove("flash-ok","flash-no"); });
+  }
+
+  function answer(name, btnEl){
+    if (locked || !current) return;
+    locked = true;
+    var elapsed = performance.now() - shownAt;
+    var correct = name === current.n;
+
+    if (correct){
+      score++; streak++;
+      if (streak > best){ best = streak; bestEl.textContent = best;
+        try { localStorage.setItem("staffDrillBest", String(best)); } catch(e){} }
+      note.setAttribute("fill","var(--accent)");
+      feedback.textContent = "✓ " + current.n + current.o;
+      feedback.className = "feedback ok";
+      if (btnEl) btnEl.classList.add("flash-ok");
+      avgMs = avgMs === null ? elapsed : avgMs * 0.8 + elapsed * 0.2;
+      avgEl.textContent = Math.round(avgMs) + " ms";
+    } else {
+      streak = 0;
+      note.setAttribute("fill","var(--wrong)");
+      feedback.textContent = "✗ Ήταν " + current.n + current.o;
+      feedback.className = "feedback no";
+      if (btnEl) btnEl.classList.add("flash-no");
+      else {
+        var wrongBtn = answersEl.querySelector('[data-name="' + current.n + '"]');
+        if (wrongBtn) wrongBtn.classList.add("flash-ok");
+      }
+    }
+    scoreEl.textContent = score;
+    streakEl.textContent = streak;
+    setTimeout(nextNote, 650);
+  }
+
+  document.addEventListener("keydown", function(e){
+    var n = KEYCODE[e.code];
+    if (!n) return;
+    var btn = answersEl.querySelector('[data-name="' + n + '"]');
+    answer(n, btn);
+  });
+
+  nextNote();
+})();
+</script>
+
+</body></html>

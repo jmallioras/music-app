@@ -1,0 +1,373 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Η Θεωρία της Ημέρας</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Music&display=swap">
+<style>
+/* Layout: one narrow column like a music notebook page; a progress strip on top, three exercise tabs, each a card with a staff, choices and feedback. */
+:root{
+  --bg:#eef1f5; --card:#ffffff; --ink:#18202c; --muted:#5c6574; --line:#d3d9e1; --staff:#8a93a1;
+  --accent:#3446c4; --accent-soft:#e4e8fb; --good:#257a48; --good-soft:#e1f2e8; --bad:#b33939; --bad-soft:#f8e3e3;
+  --display:"Commissioner","Inter",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif,"Noto Music";
+  --music:"Noto Music","Segoe UI Symbol","Apple Symbols",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151c; --card:#1a1f29; --ink:#e7ebf2; --muted:#9aa3b2; --line:#2d3441; --staff:#6e7787;
+    --accent:#8e9cff; --accent-soft:#252c4d; --good:#6cc28f; --good-soft:#1c3327; --bad:#ef8c8c; --bad-soft:#3d2222;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11151c; --card:#1a1f29; --ink:#e7ebf2; --muted:#9aa3b2; --line:#2d3441; --staff:#6e7787;
+  --accent:#8e9cff; --accent-soft:#252c4d; --good:#6cc28f; --good-soft:#1c3327; --bad:#ef8c8c; --bad-soft:#3d2222;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);margin:0}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(24px,5vw,32px);letter-spacing:-.01em;margin:0;line-height:1.1}
+.sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+.streak{font-family:var(--display);font-weight:700;font-size:14px;color:var(--muted);text-align:right}
+.streak b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
+
+.today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.goal:focus-visible,.tab:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.goal .gl{font-size:12px;color:var(--muted);font-weight:500}
+.goal .gv{font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+.goal.done{border-color:var(--good);background:var(--good-soft)}
+.goal.done .bar i{background:var(--good)}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:none;color:var(--muted);font:600 14px var(--body);padding:10px 12px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.q{font-family:var(--display);font-weight:700;font-size:20px;margin:0;text-wrap:balance}
+.q small{display:block;font-family:var(--body);font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.staff{width:100%;overflow-x:auto}
+.staff svg{display:block;max-width:100%;height:auto}
+[hidden]{display:none!important}
+.chip.acc{font-family:var(--music);font-size:20px;line-height:1;padding:4px 10px}
+.label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px var(--body);padding:7px 12px;border-radius:999px;cursor:pointer;min-width:44px}
+.chip:hover{border-color:var(--accent)}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.chip.ok{background:var(--good-soft);border-color:var(--good);color:var(--ink)}
+.chip.no{background:var(--bad-soft);border-color:var(--bad);color:var(--ink)}
+.chip:disabled{cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:0;background:var(--accent);color:var(--card);font:600 14px var(--body);padding:10px 18px;border-radius:8px;cursor:pointer}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.fb{border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.55}
+.fb.ok{background:var(--good-soft);border-left:3px solid var(--good)}
+.fb.no{background:var(--bad-soft);border-left:3px solid var(--bad)}
+.fb b{font-weight:600}
+.deg{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 10px;align-items:center}
+.deg .dn{font-family:var(--display);font-weight:700;font-size:15px}
+.deg .dn span{display:block;font-family:var(--body);font-weight:500;font-size:12px;color:var(--muted)}
+.deg .row{gap:4px}
+.deg .chip{padding:5px 10px;font-size:13px;min-width:38px}
+.sep{width:1px;background:var(--line);margin:0 4px;align-self:stretch}
+.tones{display:grid;gap:10px}
+.tone{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;align-items:center}
+.tone .tn{font-family:var(--display);font-weight:700;font-size:16px}
+.tone .tn span{display:block;font:500 12px var(--body);color:var(--muted)}
+.prog{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hint{font-size:13px;color:var(--muted)}
+.music{font-family:var(--music)}
+footer{font-size:12.5px;color:var(--muted)}
+@media (max-width:480px){.deg{grid-template-columns:56px minmax(0,1fr)}.tone{grid-template-columns:70px minmax(0,1fr)}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Η Θεωρία της Ημέρας</h1>
+      <p class="sub">Τρεις μικρές ασκήσεις κάθε μέρα: διαστήματα, τονικότητες, συγχορδίες.</p>
+    </div>
+    <div class="streak"><b id="streak">0</b>μέρες στη σειρά</div>
+  </header>
+
+  <div class="today" id="today"></div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab on" data-tab="iv" role="tab" id="tab-iv">Διαστήματα</button>
+    <button class="tab" data-tab="keys" role="tab" id="tab-keys">Τονικότητες</button>
+    <button class="tab" data-tab="ch" role="tab" id="tab-ch">Συγχορδίες</button>
+  </nav>
+
+  <section class="card" id="p-iv"></section>
+  <section class="card" id="p-keys" hidden></section>
+  <section class="card" id="p-ch" hidden></section>
+
+  <footer>Η πρόοδος αποθηκεύεται μόνο σε αυτή τη συσκευή.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- music core ---------- */
+const GR=['Ντο','Ρε','Μι','Φα','Σολ','Λα','Σι'];
+const LAT=['C','D','E','F','G','A','B'];
+const NAT=[0,2,4,5,7,9,11];
+const ACC={'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const abs=n=>n.o*12+NAT[n.l]+n.a;
+const name=n=>GR[n.l]+ACC[n.a];
+const lat=n=>LAT[n.l]+ACC[n.a];
+const up=(n,k)=>({l:(n.l+k)%7,o:n.o+Math.floor((n.l+k)/7),a:0});
+const step=n=>n.o*7+n.l-30; // 0 = bottom line E4
+function spell(root,k,semis){const t=up(root,k);t.a=abs(root)+semis-abs(t);return t;}
+
+/* ---------- staff (SVG) ---------- */
+const GLY={'-2':'\u{1D12B}','-1':'♭','0':'♮','1':'♯','2':'\u{1D12A}'};
+const SHARP_POS=[8,5,9,6,3,7,4], FLAT_POS=[4,7,3,6,2,5,1];
+function staff(opt){
+  const W=opt.width||420, base=96, y=s=>base-s*5;
+  let s=`<svg viewBox="0 0 ${W} 132" width="${Math.round(W*1.35)}" role="img" aria-label="${opt.label||'Πεντάγραμμο'}">`;
+  for(let i=0;i<=8;i+=2) s+=`<line x1="4" x2="${W-4}" y1="${y(i)}" y2="${y(i)}" stroke="var(--staff)" stroke-width="1"/>`;
+  s+=`<text x="10" y="${y(0)}" font-size="40" font-family="${'Noto Music'}, serif" fill="var(--ink)">\u{1D11E}</text>`;
+  let x=44;
+  if(opt.key){const n=opt.key; const pos=n>0?SHARP_POS:FLAT_POS; const g=n>0?GLY[1]:GLY[-1];
+    for(let i=0;i<Math.abs(n);i++){s+=`<text x="${x}" y="${y(pos[i])+(n>0?5.2:4)}" font-size="40" font-family="Noto Music, serif" fill="var(--ink)">${g}</text>`;x+=10;}
+    x+=6;}
+  (opt.groups||[]).forEach(gr=>{
+    const cx=gr.x;
+    gr.notes.forEach((n,j)=>{
+      const st=step(n), cy=y(st);
+      for(let t=-2;t>=st;t-=2) s+=`<line x1="${cx-11}" x2="${cx+11}" y1="${y(t)}" y2="${y(t)}" stroke="var(--ink)" stroke-width="1.2"/>`;
+      for(let t=10;t<=st;t+=2) s+=`<line x1="${cx-11}" x2="${cx+11}" y1="${y(t)}" y2="${y(t)}" stroke="var(--ink)" stroke-width="1.2"/>`;
+      const col=n.hi?'var(--accent)':'var(--ink)';
+      s+=`<ellipse cx="${cx}" cy="${cy}" rx="6" ry="4.4" transform="rotate(-20 ${cx} ${cy})" fill="${col}"/>`;
+      if(gr.acc!==false && n.a!==0){
+        const g=GLY[n.a]; const off=(n.a===-1||n.a===-2)?4:5.2;
+        const ax=cx-10-((gr.stagger&&j%2===1)?9:0)-(Math.abs(n.a)===2&&n.a<0?6:0);
+        s+=`<text x="${ax}" y="${cy+off}" font-size="40" text-anchor="end" font-family="Noto Music, serif" fill="${col}">${g}</text>`;}
+    });
+    if(gr.label) s+=`<text x="${cx}" y="126" font-size="11" text-anchor="middle" font-family="Inter, sans-serif" fill="var(--muted)">${gr.label}</text>`;
+  });
+  return s+'</svg>';
+}
+function startX(n){return 44+(n?Math.abs(n)*10+6:0);}
+
+/* ---------- daily progress (this device only) ---------- */
+const GOALS={iv:10,keys:2,ch:1};
+const GOAL_TXT={iv:'Διαστήματα',keys:'Τονικότητες',ch:'Συγχορδίες'};
+const GOAL_UNIT={iv:'σωστά',keys:'πλήρεις',ch:'νότα, όλα τα είδη'};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+let store={};
+try{store=JSON.parse(localStorage.getItem('theoria-daily')||'{}')||{};}catch(e){store={};}
+function save(){try{localStorage.setItem('theoria-daily',JSON.stringify(store));}catch(e){}}
+function day(){const k=today();if(!store[k])store[k]={iv:0,keys:0,ch:0};return store[k];}
+function bump(k){day()[k]++;save();renderToday();}
+function complete(d){return d&&d.iv>=GOALS.iv&&d.keys>=GOALS.keys&&d.ch>=GOALS.ch;}
+function streak(){let n=0;const d=new Date();
+  if(!complete(store[today()])) d.setDate(d.getDate()-1);
+  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(complete(store[k])){n++;d.setDate(d.getDate()-1);}else break;}
+  return n;}
+function renderToday(){
+  const d=day(); const el=document.getElementById('today'); el.innerHTML='';
+  ['iv','keys','ch'].forEach(k=>{
+    const v=Math.min(d[k],GOALS[k]); const done=d[k]>=GOALS[k];
+    const b=document.createElement('button'); b.className='goal'+(done?' done':''); b.type='button';
+    b.innerHTML=`<span class="gl">${GOAL_TXT[k]}</span><span class="gv">${done?'✓ ':''}${v}/${GOALS[k]}</span><span class="bar"><i style="width:${v/GOALS[k]*100}%"></i></span>`;
+    b.title=`Στόχος: ${GOALS[k]} ${GOAL_UNIT[k]}`;
+    b.onclick=()=>show(k); el.appendChild(b);});
+  document.getElementById('streak').textContent=streak();
+}
+
+/* ---------- tabs ---------- */
+function show(t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  ['iv','keys','ch'].forEach(k=>document.getElementById('p-'+k).hidden=k!==t);
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+
+function chipRow(items,onPick,cls){
+  const r=document.createElement('div'); r.className='row';
+  items.forEach(it=>{const c=document.createElement('button');c.type='button';c.className='chip'+(cls?' '+cls:'');c.textContent=it.t;c.dataset.v=it.v;c.onclick=()=>{[...r.children].forEach(x=>x.classList.remove('sel'));c.classList.add('sel');onPick(it.v);};r.appendChild(c);});
+  return r;}
+function mark(row,correct,chosen){[...row.children].forEach(c=>{c.disabled=true;if(c.dataset.v===String(correct))c.classList.add('ok');else if(c.dataset.v===String(chosen))c.classList.add('no');c.classList.remove('sel');});}
+
+/* ---------- 1. intervals ---------- */
+const IV=[{n:2,t:'M',b:2},{n:3,t:'M',b:4},{n:4,t:'P',b:5},{n:5,t:'P',b:7},{n:6,t:'M',b:9},{n:7,t:'M',b:11},{n:8,t:'P',b:12}];
+const QM=[['μικρή',-1,3],['μεγάλη',0,3],['ελαττωμένη',-2,1],['αυξημένη',1,1]];
+const QP=[['καθαρή',0,4],['ελαττωμένη',-1,1],['αυξημένη',1,1]];
+const wpick=a=>{const tot=a.reduce((s,x)=>s+x[2],0);let r=Math.random()*tot;for(const x of a){r-=x[2];if(r<0)return x;}return a[0];};
+const BAD_LOW=n=>(n.a===1&&(n.l===2||n.l===6))||(n.a===-1&&(n.l===0||n.l===3));
+function genIv(){
+  for(;;){
+    const lo={l:rnd(7),o:4,a:pick([-1,0,0,0,0,1])}; if(BAD_LOW(lo))continue;
+    const iv=pick(IV), q=wpick(iv.t==='M'?QM:QP);
+    const hi=spell(lo,iv.n-1,iv.b+q[1]); if(Math.abs(hi.a)>1)continue; if(BAD_LOW(hi)&&Math.random()<.7)continue;
+    return {lo,hi,n:iv.n,q:q[0],semis:iv.b+q[1],ref:iv.b,type:iv.t};}
+}
+let ivQ, ivA={};
+function renderIv(){
+  ivQ=genIv(); ivA={};
+  const p=document.getElementById('p-iv'); p.innerHTML='';
+  p.insertAdjacentHTML('beforeend',`<p class="q">Ποιο διάστημα είναι αυτό;<small>${name(ivQ.lo)} → ${name(ivQ.hi)}</small></p>`);
+  const st=document.createElement('div');st.className='staff';st.innerHTML=staff({width:300,groups:[{x:130,notes:[ivQ.lo]},{x:210,notes:[ivQ.hi]}],label:'Διάστημα'});p.appendChild(st);
+  const l1=document.createElement('div');l1.innerHTML='<p class="label">Αριθμός</p>';
+  const r1=chipRow([2,3,4,5,6,7,8].map(n=>({t:n+'η',v:n})),v=>{ivA.n=+v;upd();});l1.appendChild(r1);p.appendChild(l1);
+  const l2=document.createElement('div');l2.innerHTML='<p class="label">Είδος</p>';
+  const r2=chipRow(['μικρή','μεγάλη','καθαρή','ελαττωμένη','αυξημένη'].map(q=>({t:q,v:q})),v=>{ivA.q=v;upd();});l2.appendChild(r2);p.appendChild(l2);
+  const act=document.createElement('div');act.className='actions';
+  const chk=document.createElement('button');chk.className='btn';chk.textContent='Έλεγχος';chk.disabled=true;
+  const nxt=document.createElement('button');nxt.className='btn';nxt.textContent='Επόμενο';nxt.hidden=true;nxt.onclick=renderIv;
+  act.append(chk,nxt);p.appendChild(act);
+  const fb=document.createElement('div');p.appendChild(fb);
+  function upd(){chk.disabled=!(ivA.n&&ivA.q);}
+  chk.onclick=()=>{
+    const ok=ivA.n===ivQ.n&&ivA.q===ivQ.q;
+    mark(r1,ivQ.n,ivA.n);mark(r2,ivQ.q,ivA.q);chk.hidden=true;nxt.hidden=false;nxt.focus();
+    const names=[];for(let i=0;i<ivQ.n;i++)names.push(GR[(ivQ.lo.l+i)%7]);
+    const refName=(ivQ.type==='M'?'μεγάλη':'καθαρή');
+    const diff=ivQ.semis-ivQ.ref;
+    fb.className='fb '+(ok?'ok':'no');
+    fb.innerHTML=`<b>${ok?'Σωστά!':'Όχι ακόμα.'}</b> ${name(ivQ.lo)}–${name(ivQ.hi)} = <b>${ivQ.n}η ${ivQ.q}</b>.<br>`+
+      `Ονόματα: ${names.join('-')} → ${ivQ.n}η. Ημιτόνια: ${ivQ.semis}. Η ${ivQ.n}η ${refName} έχει ${ivQ.ref}, `+
+      (diff===0?'άρα ίδιο μέγεθος.':`άρα ${diff>0?'+':'−'}${Math.abs(diff)} → ${ivQ.q}.`);
+    if(ok)bump('iv');
+  };
+}
+
+/* ---------- 2. keys & diatonic 7ths ---------- */
+const KEYS=[[0,0,0],[4,0,1],[1,0,2],[5,0,3],[2,0,4],[6,0,5],[3,1,6],[0,1,7],[3,0,-1],[6,-1,-2],[2,-1,-3],[5,-1,-4],[1,-1,-5],[4,-1,-6],[0,-1,-7]].map(k=>({l:k[0],a:k[1],o:4,n:k[2]}));
+const SH_ORD=[3,0,4,1,5,2,6], FL_ORD=[6,2,5,1,4,0,3];
+const keyAcc=(k,l)=>k.n>0?(SH_ORD.slice(0,k.n).includes(l)?1:0):k.n<0?(FL_ORD.slice(0,-k.n).includes(l)?-1:0):0;
+const ROM=['I','ii','iii','IV','V','vi','vii'];
+const QUAL=['maj7','m7','m7','maj7','7','m7','ø7'];
+const QSEMI={maj7:[4,7,11],m7:[3,7,10],'7':[4,7,10],'ø7':[3,6,10]};
+const sigTxt=n=>n===0?'καμία αλλοίωση':n>0?`${n}♯`:`${-n}♭`;
+let kQ, kSt;
+function renderKeys(){
+  kQ=pick(KEYS.filter(k=>!kQ||k!==kQ.key)); kQ={key:kQ}; kSt={sig:null,rows:{}};
+  const k=kQ.key, p=document.getElementById('p-keys'); p.innerHTML='';
+  p.insertAdjacentHTML('beforeend',`<p class="q">${name(k)} μείζονα<small>Βήμα 1: πόσες αλλοιώσεις έχει ο οπλισμός;</small></p>`);
+  const sigWrap=document.createElement('div');
+  const opts=[{t:'0',v:0}];for(let i=1;i<=7;i++)opts.push({t:i+'♯',v:i});for(let i=1;i<=7;i++)opts.push({t:i+'♭',v:-i});
+  const r=chipRow(opts,v=>{kSt.sig=+v;c1.disabled=false;});sigWrap.appendChild(r);p.appendChild(sigWrap);
+  const a1=document.createElement('div');a1.className='actions';const c1=document.createElement('button');c1.className='btn';c1.textContent='Έλεγχος οπλισμού';c1.disabled=true;a1.appendChild(c1);p.appendChild(a1);
+  const fb1=document.createElement('div');p.appendChild(fb1);
+  const step2=document.createElement('div');step2.hidden=true;p.appendChild(step2);
+  c1.onclick=()=>{
+    const ok=kSt.sig===k.n; mark(r,k.n,kSt.sig); a1.hidden=true;
+    fb1.className='fb '+(ok?'ok':'no');
+    const ordr=k.n>0?SH_ORD.slice(0,k.n).map(l=>GR[l]+'♯'):FL_ORD.slice(0,-k.n).map(l=>GR[l]+'♭');
+    fb1.innerHTML=`<b>${ok?'Σωστά!':'Όχι.'}</b> Η ${name(k)} μείζονα έχει ${sigTxt(k.n)}${ordr.length?': '+ordr.join(' '):''}.`;
+    const scale=[];for(let i=0;i<=7;i++){const t=up(k,i);t.a=keyAcc(k,t.l);scale.push(t);}
+    const st=document.createElement('div');st.className='staff';
+    const x0=startX(k.n)+20;
+    st.innerHTML=staff({width:Math.max(420,x0+8*40),key:k.n,groups:scale.map((t,i)=>({x:x0+i*40,notes:[t],acc:false,label:GR[t.l]+ACC[t.a]}))});
+    fb1.after(st);
+    buildStep2();
+  };
+  function buildStep2(){
+    step2.hidden=false;
+    step2.insertAdjacentHTML('beforeend',`<p class="q" style="font-size:17px">Βήμα 2: οι διατονικές συγχορδίες 7ης<small>Για κάθε βαθμίδα διάλεξε την αλλοίωση της ρίζας και το είδος.</small></p>`);
+    const grid=document.createElement('div');grid.className='tones';
+    const rows=[];
+    for(let i=0;i<7;i++){
+      const t=up(k,i);
+      const row=document.createElement('div');row.className='deg';
+      row.innerHTML=`<div class="dn">${ROM[i]}<span>${GR[t.l]}…</span></div>`;
+      const right=document.createElement('div');right.className='row';right.style.gap='10px';
+      const ra=chipRow([{t:'♭',v:-1},{t:'♮',v:0},{t:'♯',v:1}],v=>{kSt.rows[i]=Object.assign(kSt.rows[i]||{},{a:+v});upd2();},'acc');
+      const rq=chipRow(['maj7','m7','7','ø7'].map(q=>({t:q,v:q})),v=>{kSt.rows[i]=Object.assign(kSt.rows[i]||{},{q:v});upd2();});
+      right.append(ra,rq);row.appendChild(right);grid.appendChild(row);rows.push({ra,rq,t});
+    }
+    step2.appendChild(grid);
+    const a2=document.createElement('div');a2.className='actions';
+    const c2=document.createElement('button');c2.className='btn';c2.textContent='Έλεγχος συγχορδιών';c2.disabled=true;
+    const nx=document.createElement('button');nx.className='btn';nx.textContent='Νέα τονικότητα';nx.hidden=true;nx.onclick=renderKeys;
+    a2.append(c2,nx);step2.appendChild(a2);
+    const fb2=document.createElement('div');step2.appendChild(fb2);
+    function upd2(){c2.disabled=!([0,1,2,3,4,5,6].every(i=>kSt.rows[i]&&kSt.rows[i].a!==undefined&&kSt.rows[i].q));}
+    c2.onclick=()=>{
+      let good=0;const chords=[];
+      rows.forEach((r,i)=>{const ra=keyAcc(k,r.t.l);const a=kSt.rows[i];mark(r.ra,ra,a.a);mark(r.rq,QUAL[i],a.q);if(a.a===ra&&a.q===QUAL[i])good++;
+        const root={l:r.t.l,o:4,a:ra};const ns=[root].concat(QSEMI[QUAL[i]].map((s,j)=>spell(root,2*(j+1),s)));chords.push({root,ns,q:QUAL[i]});});
+      c2.hidden=true;nx.hidden=false;
+      const sym=c=>lat(c.root)+(c.q==='7'?'7':c.q);
+      fb2.className='fb '+(good===7?'ok':'no');
+      fb2.innerHTML=`<b>${good}/7 σωστές.</b> ${chords.map((c,i)=>`${ROM[i]} = <b>${sym(c)}</b> (${c.ns.map(name).join(' ')})`).join('<br>')}`;
+      const st=document.createElement('div');st.className='staff';const x0=startX(k.n)+26;
+      st.innerHTML=staff({width:Math.max(460,x0+7*58),key:k.n,groups:chords.map((c,i)=>({x:x0+i*58,notes:c.ns,acc:false,label:sym(c)}))});
+      fb2.after(st);
+      st.insertAdjacentHTML('afterend','<p class="hint">Με οπλισμό στην αρχή, οι νότες δεν χρειάζονται δικές τους αλλοιώσεις.</p>');
+      if(good===7)bump('keys');
+    };
+  }
+}
+
+/* ---------- 3. all chord types from one root ---------- */
+const ROOTS=[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[6,-1],[2,-1],[5,-1],[1,-1],[3,1]].map(r=>({l:r[0],a:r[1],o:4}));
+const TYPES=[
+ {g:'μείζονα',s:'',iv:[4,7],r:'3η μεγάλη + 5η καθαρή'},
+ {g:'ελάσσονα',s:'m',iv:[3,7],r:'3η μικρή + 5η καθαρή'},
+ {g:'ελαττωμένη',s:'dim',iv:[3,6],r:'3η μικρή + 5η ελαττωμένη'},
+ {g:'αυξημένη',s:'aug',iv:[4,8],r:'3η μεγάλη + 5η αυξημένη'},
+ {g:'ματζόρε 7ης',s:'maj7',iv:[4,7,11],r:'μείζονα + 7η μεγάλη'},
+ {g:'7ης (δεσπόζουσας)',s:'7',iv:[4,7,10],r:'μείζονα + 7η μικρή'},
+ {g:'μινόρε 7ης',s:'m7',iv:[3,7,10],r:'ελάσσονα + 7η μικρή'},
+ {g:'ημιελαττωμένη',s:'m7♭5',iv:[3,6,10],r:'ελαττωμένη + 7η μικρή'},
+ {g:'ελαττωμένη 7ης',s:'dim7',iv:[3,6,9],r:'ελαττωμένη + 7η ελαττωμένη'},
+ {g:'μινόρε με ματζόρε 7η',s:'mMaj7',iv:[3,7,11],r:'ελάσσονα + 7η μεγάλη'}];
+const TONE=['3η','5η','7η'];
+let chRoot, chIdx, chScore;
+function newRoot(){chRoot=pick(ROOTS.filter(r=>r!==chRoot));chIdx=0;chScore=0;renderCh();}
+function renderCh(){
+  const p=document.getElementById('p-ch'); p.innerHTML='';
+  if(chIdx>=TYPES.length){
+    p.insertAdjacentHTML('beforeend',`<p class="q">Ολοκληρώθηκε: ${name(chRoot)}<small>${chScore}/${TYPES.length} σωστές με την πρώτη.</small></p>`);
+    const st=document.createElement('div');st.className='staff';
+    st.innerHTML=staff({width:Math.max(560,60+TYPES.length*52),groups:TYPES.map((t,i)=>({x:70+i*52,notes:[chRoot].concat(t.iv.map((s,j)=>spell(chRoot,2*(j+1),s))),label:lat(chRoot)+t.s}))});
+    p.appendChild(st);
+    const a=document.createElement('div');a.className='actions';const b=document.createElement('button');b.className='btn';b.textContent='Νέα νότα';b.onclick=newRoot;a.appendChild(b);p.appendChild(a);
+    return;}
+  const T=TYPES[chIdx]; const tones=T.iv.map((s,j)=>spell(chRoot,2*(j+1),s)); const ans={};
+  p.insertAdjacentHTML('beforeend',`<p class="q">${name(chRoot)} ${T.g}<small>${lat(chRoot)}${T.s} · <span class="prog">${chIdx+1} από ${TYPES.length}</span></small></p>`);
+  const pre=document.createElement('div');pre.className='staff';pre.innerHTML=staff({width:300,groups:[{x:150,notes:[chRoot]}]});p.appendChild(pre);
+  const grid=document.createElement('div');grid.className='tones';
+  grid.insertAdjacentHTML('beforeend',`<div class="tone"><div class="tn">Ρίζα<span>${name(chRoot)}</span></div><div class="hint">Τα ονόματα πάνε ανά 3η· διάλεξε την αλλοίωση κάθε νότας.</div></div>`);
+  const rows=tones.map((t,j)=>{
+    const row=document.createElement('div');row.className='tone';
+    row.innerHTML=`<div class="tn">${TONE[j]}<span>${GR[t.l]}…</span></div>`;
+    const r=chipRow([{t:'𝄫',v:-2},{t:'♭',v:-1},{t:'♮',v:0},{t:'♯',v:1},{t:'𝄪',v:2}],v=>{ans[j]=+v;c.disabled=tones.some((_,k)=>ans[k]===undefined);},'acc');
+    row.appendChild(r);grid.appendChild(row);return r;});
+  p.appendChild(grid);
+  const a=document.createElement('div');a.className='actions';
+  const c=document.createElement('button');c.className='btn';c.textContent='Έλεγχος';c.disabled=true;
+  const h=document.createElement('button');h.className='btn ghost';h.textContent='Δείξε τη συνταγή';
+  const n=document.createElement('button');n.className='btn';n.textContent=chIdx===TYPES.length-1?'Τέλος':'Επόμενο είδος';n.hidden=true;n.onclick=()=>{chIdx++;renderCh();};
+  a.append(c,h,n);p.appendChild(a);
+  const fb=document.createElement('div');p.appendChild(fb);
+  h.onclick=()=>{h.disabled=true;h.textContent=T.r+' · ημιτόνια '+T.iv.join(', ');};
+  c.onclick=()=>{
+    let ok=true;rows.forEach((r,j)=>{mark(r,tones[j].a,ans[j]);if(ans[j]!==tones[j].a)ok=false;});
+    if(ok&&!h.disabled)chScore++;
+    c.hidden=true;h.hidden=true;n.hidden=false;n.focus();
+    fb.className='fb '+(ok?'ok':'no');
+    fb.innerHTML=`<b>${ok?'Σωστά!':'Όχι ακόμα.'}</b> ${lat(chRoot)}${T.s} = <b>${[chRoot].concat(tones).map(name).join(' – ')}</b><br>${T.r} (ημιτόνια από τη ρίζα: ${T.iv.join(', ')}).`;
+    pre.innerHTML=staff({width:300,groups:[{x:150,notes:[chRoot].concat(tones),stagger:true}]});
+    if(chIdx===TYPES.length-1)bump('ch');
+  };
+}
+
+renderToday(); renderIv(); renderKeys(); newRoot();
+})();
+</script>
+
+</body></html>
