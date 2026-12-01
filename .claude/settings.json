@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push origin HEAD:main)",
+      "Bash(git -c push.negotiate=true push origin HEAD:main)",
+      "Bash(gh api -X PUT repos/jmallioras/music-app/pulls/*/merge*)"
+    ]
+  }
+}
