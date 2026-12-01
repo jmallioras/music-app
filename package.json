@@ -1,0 +1,36 @@
+{
+  "name": "theoria",
+  "version": "1.0.0",
+  "description": "PWA θεωρίας μουσικής",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "astro": "astro"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jmallioras/music-app.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jmallioras/music-app/issues"
+  },
+  "homepage": "https://github.com/jmallioras/music-app#readme",
+  "dependencies": {
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}
