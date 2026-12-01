@@ -1,7 +1,7 @@
 /* Design tokens from legacy/theoria-imeras (light/dark). Shared by all pages. */
 :root{
   --bg:#eef1f5; --card:#ffffff; --ink:#18202c; --muted:#5c6574; --line:#d3d9e1; --staff:#8a93a1;
-  --accent:#3446c4; --accent-soft:#e4e8fb; --good:#257a48; --good-soft:#e1f2e8; --bad:#b33939; --bad-soft:#f8e3e3;
+  --accent:#3446c4; --accent-soft:#e4e8fb; --good:#257a48; --good-soft:#e1f2e8; --bad:#b33939; --bad-soft:#f8e3e3; --warn:#b8620c; --warn-soft:#fbecd9;
   --display:"Commissioner","Inter",system-ui,sans-serif;
   --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif,"Noto Music";
   --music:"Noto Music","Segoe UI Symbol","Apple Symbols",serif;
@@ -10,15 +10,16 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#11151c; --card:#1a1f29; --ink:#e7ebf2; --muted:#9aa3b2; --line:#2d3441; --staff:#6e7787;
-    --accent:#8e9cff; --accent-soft:#252c4d; --good:#6cc28f; --good-soft:#1c3327; --bad:#ef8c8c; --bad-soft:#3d2222;
+    --accent:#8e9cff; --accent-soft:#252c4d; --good:#6cc28f; --good-soft:#1c3327; --bad:#ef8c8c; --bad-soft:#3d2222; --warn:#f0a75a; --warn-soft:#3a2a17;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#11151c; --card:#1a1f29; --ink:#e7ebf2; --muted:#9aa3b2; --line:#2d3441; --staff:#6e7787;
-  --accent:#8e9cff; --accent-soft:#252c4d; --good:#6cc28f; --good-soft:#1c3327; --bad:#ef8c8c; --bad-soft:#3d2222;
+  --accent:#8e9cff; --accent-soft:#252c4d; --good:#6cc28f; --good-soft:#1c3327; --bad:#ef8c8c; --bad-soft:#3d2222; --warn:#f0a75a; --warn-soft:#3a2a17;
   color-scheme:dark;
 }
+@font-face{font-family:"Noto Music";src:url("/fonts/noto-music.woff2") format("woff2");font-display:swap;unicode-range:U+25CC,U+2669-266F,U+1D000-1D0F5,U+1D100-1D126,U+1D129-1D1EA,U+1D200-1D245}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);margin:0}

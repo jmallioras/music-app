@@ -1,0 +1,258 @@
+/**
+ * Music core: notes, intervals, key signatures, scales and chord spelling.
+ * Pure data and functions: no DOM, safe at build time and in the browser.
+ *
+ * A note is a diatonic letter (0 = C … 6 = B), an alteration in semitones
+ * (−2 … +2) and an octave (scientific pitch: C4 = middle C).
+ */
+
+export interface Note {
+  /** Letter index: 0 C, 1 D, 2 E, 3 F, 4 G, 5 A, 6 B. */
+  l: number;
+  /** Alteration: −2 𝄫, −1 ♭, 0 ♮, +1 ♯, +2 𝄪. */
+  a: number;
+  /** Octave, scientific pitch notation. */
+  o: number;
+}
+
+export const GREEK = ['Ντο', 'Ρε', 'Μι', 'Φα', 'Σολ', 'Λα', 'Σι'] as const;
+export const LATIN = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
+/** Semitones of the natural letters above C. */
+export const NATURAL = [0, 2, 4, 5, 7, 9, 11] as const;
+
+/** Text accidentals for names (♮ is never written in a name). */
+export const ACC_TEXT: Record<number, string> = { [-2]: '𝄫', [-1]: '♭', 0: '', 1: '♯', 2: '𝄪' };
+/** Accidental glyphs for the staff (Noto Music code points). */
+export const ACC_GLYPH: Record<number, string> = {
+  [-2]: '\u{1D12B}',
+  [-1]: '♭',
+  0: '♮',
+  1: '♯',
+  2: '\u{1D12A}',
+};
+
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+
+export const note = (l: number, a = 0, o = 4): Note => ({ l, a, o });
+
+/** Absolute pitch in semitones (C0 = 0). */
+export const semitones = (n: Note) => n.o * 12 + NATURAL[n.l] + n.a;
+/** Absolute diatonic position (C0 = 0). */
+export const diatonic = (n: Note) => n.o * 7 + n.l;
+
+export const greekName = (n: Note) => GREEK[n.l] + ACC_TEXT[n.a];
+export const latinName = (n: Note) => LATIN[n.l] + ACC_TEXT[n.a];
+
+export const sameNote = (x: Note, y: Note) => x.l === y.l && x.a === y.a && x.o === y.o;
+/** Same letter and alteration, any octave. */
+export const samePitchClassName = (x: Note, y: Note) => x.l === y.l && x.a === y.a;
+
+/** Diatonic step up by `k` letters; the result is natural (a = 0). */
+export function stepUp(n: Note, k: number): Note {
+  const d = n.l + k;
+  return { l: mod(d, 7), a: 0, o: n.o + Math.floor(d / 7) };
+}
+
+/**
+ * The note `k` letters above `root` that lies `semis` semitones above it.
+ * This is how every interval and chord is spelled: names first, then the
+ * alteration that makes the size right.
+ */
+export function spell(root: Note, k: number, semis: number): Note {
+  const t = stepUp(root, k);
+  t.a = semitones(root) + semis - semitones(t);
+  return t;
+}
+
+/* ---------- parsing: "C4", "Eb4", "F##5", "Bbb4", "En4" ---------- */
+
+export interface ParsedNote extends Note {
+  /** True when the source wrote `n` (an explicit ♮). */
+  natural: boolean;
+}
+
+const NOTE_RE = /^([A-G])(##|#|bb|b|n)?(-?\d)$/;
+const ACC_PARSE: Record<string, number> = { '##': 2, '#': 1, '': 0, n: 0, b: -1, bb: -2 };
+
+export function parseNote(src: string): ParsedNote {
+  const m = NOTE_RE.exec(src.trim());
+  if (!m) throw new Error(`Invalid note "${src}" (expected e.g. C4, Eb4, F#5, Bbb4, En4)`);
+  const acc = m[2] ?? '';
+  return { l: LATIN.indexOf(m[1] as (typeof LATIN)[number]), a: ACC_PARSE[acc], o: Number(m[3]), natural: acc === 'n' };
+}
+
+export function formatNote(n: Note): string {
+  const acc = { [-2]: 'bb', [-1]: 'b', 0: '', 1: '#', 2: '##' }[n.a];
+  if (acc === undefined) throw new Error(`Unsupported alteration ${n.a}`);
+  return LATIN[n.l] + acc + n.o;
+}
+
+/* ---------- intervals ---------- */
+
+export type IntervalQuality = 'μικρή' | 'μεγάλη' | 'καθαρή' | 'ελαττωμένη' | 'αυξημένη' | 'διπλά ελαττωμένη' | 'διπλά αυξημένη';
+
+/** Interval numbers 1–8: semitones of the major/perfect form and its family. */
+export const INTERVAL_REF: Record<number, { semis: number; perfect: boolean }> = {
+  1: { semis: 0, perfect: true },
+  2: { semis: 2, perfect: false },
+  3: { semis: 4, perfect: false },
+  4: { semis: 5, perfect: true },
+  5: { semis: 7, perfect: true },
+  6: { semis: 9, perfect: false },
+  7: { semis: 11, perfect: false },
+  8: { semis: 12, perfect: true },
+};
+
+const PERFECT_Q: Record<number, IntervalQuality> = {
+  [-2]: 'διπλά ελαττωμένη',
+  [-1]: 'ελαττωμένη',
+  0: 'καθαρή',
+  1: 'αυξημένη',
+  2: 'διπλά αυξημένη',
+};
+const MAJOR_Q: Record<number, IntervalQuality> = {
+  [-3]: 'διπλά ελαττωμένη',
+  [-2]: 'ελαττωμένη',
+  [-1]: 'μικρή',
+  0: 'μεγάλη',
+  1: 'αυξημένη',
+  2: 'διπλά αυξημένη',
+};
+
+export interface Interval {
+  /** 1 = unison … 8 = octave (simple intervals only). */
+  number: number;
+  quality: IntervalQuality;
+  semis: number;
+}
+
+/** Interval from `lo` up to `hi` (must be ascending and within an octave). */
+export function intervalBetween(lo: Note, hi: Note): Interval {
+  const number = diatonic(hi) - diatonic(lo) + 1;
+  const semis = semitones(hi) - semitones(lo);
+  const ref = INTERVAL_REF[number];
+  if (!ref) throw new Error(`Only simple ascending intervals (1–8) are supported, got ${number}`);
+  const diff = semis - ref.semis;
+  const quality = (ref.perfect ? PERFECT_Q : MAJOR_Q)[diff];
+  if (!quality) throw new Error(`No quality for ${number} with ${semis} semitones`);
+  return { number, quality, semis };
+}
+
+/** The note a given interval above `root`, e.g. intervalUp(C4, 3, 'μικρή') = E♭4. */
+export function intervalUp(root: Note, number: number, quality: IntervalQuality): Note {
+  const ref = INTERVAL_REF[number];
+  if (!ref) throw new Error(`Unsupported interval number ${number}`);
+  const table = ref.perfect ? PERFECT_Q : MAJOR_Q;
+  const entry = Object.entries(table).find(([, q]) => q === quality);
+  if (!entry) throw new Error(`${number}η cannot be ${quality}`);
+  return spell(root, number - 1, ref.semis + Number(entry[0]));
+}
+
+/* ---------- key signatures and major keys ---------- */
+
+/** Order in which sharps / flats enter a key signature (letter indices). */
+export const SHARP_ORDER = [3, 0, 4, 1, 5, 2, 6] as const; // F C G D A E B
+export const FLAT_ORDER = [6, 2, 5, 1, 4, 0, 3] as const; // B E A D G C F
+
+/** Alteration a key signature (+n sharps / −n flats) gives a letter. */
+export function keyAccidental(fifths: number, l: number): number {
+  if (fifths > 0) return SHARP_ORDER.slice(0, fifths).includes(l as never) ? 1 : 0;
+  if (fifths < 0) return FLAT_ORDER.slice(0, -fifths).includes(l as never) ? -1 : 0;
+  return 0;
+}
+
+/** The accidentals of a key signature, in order (octave-less, o = 0). */
+export function keySignature(fifths: number): Note[] {
+  if (fifths > 0) return SHARP_ORDER.slice(0, fifths).map((l) => note(l, 1, 0));
+  return FLAT_ORDER.slice(0, -fifths).map((l) => note(l, -1, 0));
+}
+
+export interface MajorKey {
+  tonic: Note;
+  /** +n sharps, −n flats. */
+  fifths: number;
+}
+
+/** The 15 major keys, from C♭ (7♭) to C♯ (7♯). */
+export const MAJOR_KEYS: MajorKey[] = Array.from({ length: 15 }, (_, i) => {
+  const fifths = i - 7;
+  // Each fifth up moves the tonic 4 letters up; the alteration follows the signature.
+  const l = mod(fifths * 4, 7);
+  return { fifths, tonic: note(l, keyAccidental(fifths, l), 4) };
+});
+
+/** Signature of the major key on `tonic`, or undefined if it is not one of the 15. */
+export function majorKeyFifths(tonic: Note): number | undefined {
+  return MAJOR_KEYS.find((k) => samePitchClassName(k.tonic, tonic))?.fifths;
+}
+
+const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11, 12];
+
+/** Major scale from `tonic` up to its octave (8 notes). */
+export function majorScale(tonic: Note): Note[] {
+  return MAJOR_STEPS.map((s, i) => spell(tonic, i, s));
+}
+
+/* ---------- chords ---------- */
+
+export interface ChordType {
+  id: string;
+  /** Greek name, as used in lessons. */
+  name: string;
+  /** Latin suffix after the root, e.g. "m7", "ø7". */
+  symbol: string;
+  /** Semitones above the root of the 3rd, 5th and (optionally) 7th. */
+  semis: number[];
+  /** How the chord is built, in words. */
+  recipe: string;
+}
+
+export const CHORD_TYPES: ChordType[] = [
+  { id: 'maj', name: 'μείζονα', symbol: '', semis: [4, 7], recipe: '3η μεγάλη + 5η καθαρή' },
+  { id: 'min', name: 'ελάσσονα', symbol: 'm', semis: [3, 7], recipe: '3η μικρή + 5η καθαρή' },
+  { id: 'dim', name: 'ελαττωμένη', symbol: 'dim', semis: [3, 6], recipe: '3η μικρή + 5η ελαττωμένη' },
+  { id: 'aug', name: 'αυξημένη', symbol: 'aug', semis: [4, 8], recipe: '3η μεγάλη + 5η αυξημένη' },
+  { id: 'maj7', name: 'ματζόρε 7ης', symbol: 'maj7', semis: [4, 7, 11], recipe: 'μείζονα + 7η μεγάλη' },
+  { id: 'dom7', name: '7ης (δεσπόζουσας)', symbol: '7', semis: [4, 7, 10], recipe: 'μείζονα + 7η μικρή' },
+  { id: 'm7', name: 'μινόρε 7ης', symbol: 'm7', semis: [3, 7, 10], recipe: 'ελάσσονα + 7η μικρή' },
+  { id: 'm7b5', name: 'ημιελαττωμένη', symbol: 'ø7', semis: [3, 6, 10], recipe: 'ελαττωμένη + 7η μικρή' },
+  { id: 'dim7', name: 'ελαττωμένη 7ης', symbol: 'dim7', semis: [3, 6, 9], recipe: 'ελαττωμένη + 7η ελαττωμένη' },
+  { id: 'mMaj7', name: 'μινόρε με ματζόρε 7η', symbol: 'mMaj7', semis: [3, 7, 11], recipe: 'ελάσσονα + 7η μεγάλη' },
+];
+
+export function chordType(id: string): ChordType {
+  const t = CHORD_TYPES.find((c) => c.id === id);
+  if (!t) throw new Error(`Unknown chord type "${id}"`);
+  return t;
+}
+
+/** Root position, stacked in thirds: root, 3rd, 5th (, 7th). */
+export function buildChord(root: Note, type: ChordType | string): Note[] {
+  const t = typeof type === 'string' ? chordType(type) : type;
+  return [root, ...t.semis.map((s, j) => spell(root, 2 * (j + 1), s))];
+}
+
+export const chordSymbol = (root: Note, type: ChordType | string) =>
+  latinName(root) + (typeof type === 'string' ? chordType(type) : type).symbol;
+
+/* ---------- diatonic seventh chords of a major key ---------- */
+
+export const ROMAN = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii'] as const;
+const DIATONIC_7TH_TYPES = ['maj7', 'm7', 'm7', 'maj7', 'dom7', 'm7', 'm7b5'] as const;
+
+export interface DiatonicChord {
+  degree: (typeof ROMAN)[number];
+  root: Note;
+  type: ChordType;
+  symbol: string;
+  notes: Note[];
+}
+
+export function diatonicSevenths(tonic: Note): DiatonicChord[] {
+  return majorScale(tonic)
+    .slice(0, 7)
+    .map((root, i) => {
+      const type = chordType(DIATONIC_7TH_TYPES[i]);
+      return { degree: ROMAN[i], root, type, symbol: chordSymbol(root, type), notes: buildChord(root, type) };
+    });
+}
