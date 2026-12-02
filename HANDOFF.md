@@ -11,7 +11,6 @@
 | Ημερολόγιο | Τα μαθήματα με σημειώσεις, διορθώσεις, Tips, πεντάγραμμα, ασκήσεις | Claude Doc «Ημερολόγιο Θεωρίας Μουσικής» → `content/lessons/*.md` |
 | Ασκήσεις ημέρας | Διαστήματα · Τονικότητες + διατονικές 7ες · Όλα τα είδη συγχορδιών από μια νότα. Ημερήσιοι στόχοι και μέρες στη σειρά | `legacy/theoria-imeras/index.html` |
 | Δρόμος Πενταγράμμου | Γρήγορη ανάγνωση νοτών σε κλειδί Σολ, Φα, μικτό | `legacy/dromos-pentagrammou/index.html` |
-| Σκονάκι | Ύλη Α΄ έτους (κλειδιά, ρυθμός, κλίμακες, οπλισμοί, διαστήματα, όροι) | `legacy/skonaki/index.html` |
 
 Απαιτήσεις του John:
 - **Κινητό πρώτα.** PWA που μπαίνει στην αρχική οθόνη και δουλεύει offline.
@@ -53,7 +52,6 @@ theoria/
       lessons/index.astro, lessons/[n].astro
       practice.astro    ← 3 ασκήσεις (tabs)
       drill.astro       ← Δρόμος Πενταγράμμου
-      cheatsheet.astro
   netlify/functions/progress.mts  ← GET/PUT προόδου σε Netlify Blobs
   public/fonts/         ← self-hosted Noto Music, Inter, Commissioner (για offline)
   public/icons/, manifest
@@ -61,7 +59,7 @@ theoria/
   tests/                ← vitest για music.ts / staff.ts
 ```
 
-Πλοήγηση κινητού: bottom tab bar με Σήμερα · Μαθήματα · Ασκήσεις · Πεντάγραμμο · Σκονάκι.
+Πλοήγηση κινητού: bottom tab bar με Σήμερα · Μαθήματα · Ασκήσεις · Πεντάγραμμο. (Το Σκονάκι αφαιρέθηκε με απόφαση του John· το `legacy/skonaki` μένει μόνο για αναφορά.)
 
 Εμφάνιση: κράτα το ύφος του `legacy/theoria-imeras` (tokens, light/dark). Ενοποίησε τα τρία artifacts σε ένα design system. Σήμερα έχουν διαφορετικές γραμματοσειρές και παλέτες.
 
@@ -154,7 +152,7 @@ date: 2026-12-04
 | M1 | Scaffold Astro + `netlify.toml` + πρώτο deploy | Το site του Netlify δείχνει κενή αρχική. Ένα push αλλάζει τη σελίδα χωρίς χειροκίνητο βήμα |
 | M2 | `music.ts` + `staff.ts` από το legacy, με tests | Tests για: οπλισμούς των 15 μειζόνων, διατονικές 7ες (Σολ: Gmaj7 Am7 Bm7 Cmaj7 D7 Em7 F♯ø7), ορθογραφία συγχορδιών (π.χ. B♭dim7 = Σι♭ Ρε♭ Φα♭ Λα♭♭), διαστήματα |
 | M3 | Μαθήματα | Τα 7 μαθήματα με πίνακες, checkboxes και όλα τα ```staff σωστά σε κινητό, light και dark |
-| M4 | Ασκήσεις, Πεντάγραμμο, Σκονάκι | Ίδια λειτουργικότητα με τα legacy, ενιαίο design |
+| M4 | Ασκήσεις, Πεντάγραμμο | Ίδια λειτουργικότητα με τα legacy, ενιαίο design |
 | M5 | PWA | Εγκατάσταση σε iOS/Android, offline λειτουργία μετά την πρώτη φόρτωση |
 | M6 | Sync | Πρόοδος από το κινητό φαίνεται στο laptop μετά από refresh. Offline αλλαγές συγχωνεύονται |
 
@@ -183,3 +181,13 @@ date: 2026-12-04
 - Η Θεωρία της Ημέρας: https://claude.ai/artifact/GZu7QsD9U7kCr2J7xbMb1F
 - Δρόμος Πενταγράμμου: https://claude.ai/artifact/8CT1RTvQVenPrUZLWq3zce
 - Σκονάκι Θεωρίας Α΄: https://claude.ai/artifact/PYchDuoUhFBc7z7imrR3X6
+
+## 11. Κατάσταση (Δεκ 2026)
+
+M1–M6 ολοκληρωμένα. Site: https://phenomenal-eclair-58dc22.netlify.app (Netlify project `phenomenal-eclair-58dc22`, deploy από το `main` του `jmallioras/music-app`).
+
+Διαφορές από το αρχικό σχέδιο:
+- Astro 7: τα remark plugins χρειάζονται το `@astrojs/markdown-remark`. Το build τρέχει με `--force`, ώστε αλλαγές στο `staff.ts` να ξαναζωγραφίζουν τα μαθήματα.
+- PWA χωρίς `@vite-pwa/astro`: το `integrations/service-worker.ts` γράφει το `dist/sw.js` με precache όλων των αρχείων (σελίδες network-first, assets cache-first).
+- Η πρόοδος περιλαμβάνει και τα checkboxes των μαθημάτων (`tasks`, κερδίζει η πιο πρόσφατη αλλαγή ανά μάθημα).
+- Το passphrase στέλνεται URI-encoded στο `x-passphrase`, ώστε να δουλεύουν και ελληνικά.

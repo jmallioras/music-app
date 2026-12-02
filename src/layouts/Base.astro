@@ -1,5 +1,7 @@
 ---
 import '../styles/tokens.css';
+import '../styles/ui.css';
+import '../styles/staff.css';
 
 interface Props {
   title: string;
@@ -7,12 +9,11 @@ interface Props {
 const { title } = Astro.props;
 const tabs = [
   { href: '/', label: 'Σήμερα' },
-  { href: '/lessons', label: 'Μαθήματα' },
-  { href: '/practice', label: 'Ασκήσεις' },
-  { href: '/drill', label: 'Πεντάγραμμο' },
-  { href: '/cheatsheet', label: 'Σκονάκι' },
+  { href: '/lessons/', label: 'Μαθήματα' },
+  { href: '/practice/', label: 'Ασκήσεις' },
+  { href: '/drill/', label: 'Πεντάγραμμο' },
 ];
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/';
 ---
 <!doctype html>
 <html lang="el">
@@ -21,6 +22,16 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#eef1f5" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#11151c" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Μαθήματα και καθημερινές ασκήσεις θεωρίας μουσικής" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Θεωρία" />
+    <link rel="preload" href="/fonts/inter-greek.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/noto-music.woff2" as="font" type="font/woff2" crossorigin />
     <title>{title === 'Θεωρία' ? title : `${title} · Θεωρία`}</title>
   </head>
   <body>
@@ -32,6 +43,11 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         </a>
       ))}
     </nav>
+    <script>
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+        addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+      }
+    </script>
   </body>
 </html>
 
@@ -45,7 +61,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     display:flex;flex-direction:column;gap:16px;
   }
   .tabbar{
-    position:fixed;inset:auto 0 0 0;display:grid;grid-template-columns:repeat(5,1fr);
+    position:fixed;inset:auto 0 0 0;display:grid;grid-template-columns:repeat(4,1fr);
     background:var(--card);border-top:1px solid var(--line);
     padding-bottom:env(safe-area-inset-bottom,0px);
   }

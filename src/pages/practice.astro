@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Ασκήσεις">
+  <header class="page-head">
+    <div>
+      <h1>Ασκήσεις ημέρας</h1>
+      <p class="sub">Τρεις μικρές ασκήσεις κάθε μέρα: διαστήματα, τονικότητες, συγχορδίες.</p>
+    </div>
+    <div class="streak"><b id="streak">0</b>μέρες στη σειρά</div>
+  </header>
+
+  <div class="today" id="today"></div>
+
+  <div class="tabs" role="tablist" aria-label="Ασκήσεις">
+    <button class="tab" role="tab" id="tab-iv" aria-controls="p-iv" aria-selected="true">Διαστήματα</button>
+    <button class="tab" role="tab" id="tab-keys" aria-controls="p-keys" aria-selected="false">Τονικότητες</button>
+    <button class="tab" role="tab" id="tab-ch" aria-controls="p-ch" aria-selected="false">Συγχορδίες</button>
+  </div>
+
+  <section class="card" id="p-iv" role="tabpanel" aria-labelledby="tab-iv"></section>
+  <section class="card" id="p-keys" role="tabpanel" aria-labelledby="tab-keys" hidden></section>
+  <section class="card" id="p-ch" role="tabpanel" aria-labelledby="tab-ch" hidden></section>
+
+  <noscript><p class="hint">Οι ασκήσεις χρειάζονται JavaScript.</p></noscript>
+</Base>
+
+<script>
+  import '../scripts/practice';
+</script>
+
+<style is:global>
+  .card-inner{display:flex;flex-direction:column;gap:14px}
+  .deg{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 10px;align-items:center}
+  .deg .dn{font-family:var(--display);font-weight:700;font-size:15px}
+  .deg .dn span{display:block;font-family:var(--body);font-weight:500;font-size:12px;color:var(--muted)}
+  .deg .row{gap:4px}
+  .deg .chip{padding:5px 10px;font-size:13px;min-width:38px}
+  .deg .chip.acc{font-size:18px}
+  .tones{display:grid;gap:10px}
+  .tone{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;align-items:center}
+  .tone .tn{font-family:var(--display);font-weight:700;font-size:16px}
+  .tone .tn span{display:block;font:500 12px var(--body);color:var(--muted)}
+  .prog{font-variant-numeric:tabular-nums}
+  @media (max-width:480px){.deg{grid-template-columns:44px minmax(0,1fr)}.tone{grid-template-columns:64px minmax(0,1fr)}}
+</style>

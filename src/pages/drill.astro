@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Πεντάγραμμο">
+  <header class="page-head">
+    <div>
+      <h1>Δρόμος Πενταγράμμου</h1>
+      <p class="sub">Αναγνώρισε τον φθόγγο όσο πιο γρήγορα μπορείς.</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Κλειδί">
+      <button type="button" data-clef="treble" aria-pressed="true">Σολ <span class="music">𝄞</span></button>
+      <button type="button" data-clef="bass" aria-pressed="false">Φα <span class="music">𝄢</span></button>
+      <button type="button" data-clef="mixed" aria-pressed="false">Μικτό</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="score">0</b><span>Σκορ</span></div>
+      <div class="stat"><b id="run">0</b><span>Σερί</span></div>
+      <div class="stat"><b id="avg">—</b><span>Μέσος χρ.</span></div>
+    </div>
+  </div>
+
+  <div class="card staffcard" id="drill-staff"></div>
+  <p class="feedback" id="feedback" aria-live="polite">&nbsp;</p>
+  <div class="answers" id="answers"></div>
+  <p class="hint center">Πλήκτρα <b>C D E F G A B</b> για γρήγορη απάντηση · καλύτερο σερί: <b id="best">0</b></p>
+</Base>
+
+<script>
+  import '../scripts/drill';
+</script>
+
+<style is:global>
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .stats{display:flex;gap:8px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-width:68px;text-align:center}
+  .stat b{display:block;font-family:var(--display);font-size:19px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .staffcard{align-items:center;padding:8px}
+  .staffcard .staff-svg{width:min(100%,300px);height:auto;min-width:0!important}
+  .feedback{min-height:22px;text-align:center;font-size:15px;font-weight:600;margin:0}
+  .feedback.ok{color:var(--good)}
+  .feedback.no{color:var(--bad)}
+  .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
+  .ans{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 4px 8px;font:700 18px var(--display);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;touch-action:manipulation}
+  .ans small{font:500 11px var(--body);color:var(--muted)}
+  .ans:hover{border-color:var(--accent)}
+  .ans:active{transform:translateY(1px)}
+  .ans.flash-ok{background:var(--good-soft);border-color:var(--good)}
+  .ans.flash-no{background:var(--bad-soft);border-color:var(--bad)}
+  .hint.center{text-align:center}
+  .hint b{color:var(--ink)}
+</style>

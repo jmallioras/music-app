@@ -3,7 +3,6 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { formatDate, getLessons, isoDate, type Lesson } from '../../lib/lessons';
 import '../../styles/prose.css';
-import '../../styles/staff.css';
 
 export async function getStaticPaths() {
   const lessons = await getLessons();
@@ -24,39 +23,45 @@ const { Content } = await render(lesson);
 <Base title={`Μάθημα ${lesson.data.number}`}>
   <article data-lesson={lesson.data.number}>
     <header>
-      <a class="back" href="/lessons">← Μαθήματα</a>
+      <a class="back" href="/lessons/">← Μαθήματα</a>
       <p class="kicker">Μάθημα {lesson.data.number} · <time datetime={isoDate(lesson.data.date)}>{formatDate(lesson.data.date)}</time></p>
       <h1>{lesson.data.title}</h1>
     </header>
     <div class="prose"><Content /></div>
   </article>
   <nav class="pager" aria-label="Άλλα μαθήματα">
-    {prev ? <a href={`/lessons/${prev.data.number}`} rel="prev"><small>← Μάθημα {prev.data.number}</small>{prev.data.title}</a> : <span />}
-    {next ? <a class="next" href={`/lessons/${next.data.number}`} rel="next"><small>Μάθημα {next.data.number} →</small>{next.data.title}</a> : <span />}
+    {prev ? <a href={`/lessons/${prev.data.number}/`} rel="prev"><small>← Μάθημα {prev.data.number}</small>{prev.data.title}</a> : <span />}
+    {next ? <a class="next" href={`/lessons/${next.data.number}/`} rel="next"><small>Μάθημα {next.data.number} →</small>{next.data.title}</a> : <span />}
   </nav>
 </Base>
 
 <script>
-  // Task-list checkboxes: tappable, remembered per lesson on this device.
+  // Task-list checkboxes: tappable, saved with the progress (synced across devices).
+  import { getProgress, onProgress, setTasks, startProgress } from '../../lib/progress';
+
   const article = document.querySelector<HTMLElement>('article[data-lesson]');
   if (article) {
-    const key = `theoria-tasks-${article.dataset.lesson}`;
-    let done: number[] = [];
-    try {
-      done = JSON.parse(localStorage.getItem(key) ?? '[]');
-    } catch {}
+    const n = Number(article.dataset.lesson);
+    startProgress();
     const boxes = [...article.querySelectorAll<HTMLInputElement>('.task-list-item input[type=checkbox]')];
-    boxes.forEach((box, i) => {
+    // One-time move of checklists saved before sync existed.
+    const oldKey = `theoria-tasks-${n}`;
+    try {
+      const old = localStorage.getItem(oldKey);
+      if (old && !getProgress().tasks[n]) setTasks(n, JSON.parse(old));
+      localStorage.removeItem(oldKey);
+    } catch {}
+    const paint = () => {
+      const done = getProgress().tasks[n]?.done ?? [];
+      boxes.forEach((b, i) => (b.checked = done.includes(i)));
+    };
+    boxes.forEach((box) => {
       box.disabled = false;
-      box.checked = done.includes(i);
       box.setAttribute('aria-label', box.parentElement?.textContent?.trim() ?? '');
-      box.addEventListener('change', () => {
-        done = boxes.flatMap((b, j) => (b.checked ? [j] : []));
-        try {
-          localStorage.setItem(key, JSON.stringify(done));
-        } catch {}
-      });
+      box.addEventListener('change', () => setTasks(n, boxes.flatMap((b, j) => (b.checked ? [j] : []))));
     });
+    paint();
+    onProgress(paint);
   }
 </script>
 

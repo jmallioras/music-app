@@ -12,7 +12,7 @@ const lessons = (await getLessons()).reverse();
   <ol class="list" reversed>
     {lessons.map((l) => (
       <li>
-        <a href={`/lessons/${l.data.number}`}>
+        <a href={`/lessons/${l.data.number}/`}>
           <span class="num">{l.data.number}</span>
           <span class="body">
             <span class="t">{l.data.title}</span>
