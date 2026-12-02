@@ -1,0 +1,74 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getLessons, isoDate, type Lesson } from '../../lib/lessons';
+import '../../styles/prose.css';
+import '../../styles/staff.css';
+
+export async function getStaticPaths() {
+  const lessons = await getLessons();
+  return lessons.map((lesson, i) => ({
+    params: { n: String(lesson.data.number) },
+    props: { lesson, prev: lessons[i - 1], next: lessons[i + 1] },
+  }));
+}
+
+interface Props {
+  lesson: Lesson;
+  prev?: Lesson;
+  next?: Lesson;
+}
+const { lesson, prev, next } = Astro.props;
+const { Content } = await render(lesson);
+---
+<Base title={`Μάθημα ${lesson.data.number}`}>
+  <article data-lesson={lesson.data.number}>
+    <header>
+      <a class="back" href="/lessons">← Μαθήματα</a>
+      <p class="kicker">Μάθημα {lesson.data.number} · <time datetime={isoDate(lesson.data.date)}>{formatDate(lesson.data.date)}</time></p>
+      <h1>{lesson.data.title}</h1>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+  <nav class="pager" aria-label="Άλλα μαθήματα">
+    {prev ? <a href={`/lessons/${prev.data.number}`} rel="prev"><small>← Μάθημα {prev.data.number}</small>{prev.data.title}</a> : <span />}
+    {next ? <a class="next" href={`/lessons/${next.data.number}`} rel="next"><small>Μάθημα {next.data.number} →</small>{next.data.title}</a> : <span />}
+  </nav>
+</Base>
+
+<script>
+  // Task-list checkboxes: tappable, remembered per lesson on this device.
+  const article = document.querySelector<HTMLElement>('article[data-lesson]');
+  if (article) {
+    const key = `theoria-tasks-${article.dataset.lesson}`;
+    let done: number[] = [];
+    try {
+      done = JSON.parse(localStorage.getItem(key) ?? '[]');
+    } catch {}
+    const boxes = [...article.querySelectorAll<HTMLInputElement>('.task-list-item input[type=checkbox]')];
+    boxes.forEach((box, i) => {
+      box.disabled = false;
+      box.checked = done.includes(i);
+      box.setAttribute('aria-label', box.parentElement?.textContent?.trim() ?? '');
+      box.addEventListener('change', () => {
+        done = boxes.flatMap((b, j) => (b.checked ? [j] : []));
+        try {
+          localStorage.setItem(key, JSON.stringify(done));
+        } catch {}
+      });
+    });
+  }
+</script>
+
+<style>
+  header{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:8px;align-self:flex-start}
+  .back:hover{color:var(--accent)}
+  .kicker{margin:0;color:var(--accent);font:600 13px var(--body);letter-spacing:.02em}
+  h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,6vw,34px);letter-spacing:-.01em;margin:0;line-height:1.1;text-wrap:balance}
+  .pager{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+  .pager a{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+  .pager a:hover{border-color:var(--accent)}
+  .pager .next{text-align:right}
+  .pager small{color:var(--muted);font-weight:500;font-size:12px}
+</style>

@@ -70,6 +70,8 @@ const NOTE_RY = 4.4;
 const LABEL_SIZE = 11;
 const TAG_SIZE = 10;
 const LINE_H = 14;
+/** On narrow screens a staff shrinks to at most this scale, then scrolls sideways. */
+const MIN_SCALE = 0.8;
 
 /* ---------- helpers ---------- */
 
@@ -251,7 +253,7 @@ export function renderStaff(spec: StaffSpec): string {
   const out: string[] = [];
   const aria = spec.ariaLabel ?? spec.title ?? 'Πεντάγραμμο';
   out.push(
-    `<svg class="staff-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(aria)}">`,
+    `<svg class="staff-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="min-width:${Math.round(W * MIN_SCALE)}px" role="img" aria-label="${esc(aria)}">`,
   );
 
   // Lines, clef.
