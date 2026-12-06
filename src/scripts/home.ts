@@ -5,7 +5,8 @@ import { mountGoals } from './goals';
 const $ = (id: string) => document.getElementById(id)!;
 
 startProgress();
-mountGoals($('today'), $('streak'), () => {}, true);
+mountGoals($('today'), $('streak'));
+$('date').textContent = new Intl.DateTimeFormat('el-GR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 const best = () => ($('drill-best').textContent = String(getProgress().drill.best));
 best();
 onProgress(best);
@@ -38,7 +39,7 @@ function render(s: SyncStatus) {
   statusEl.textContent = s === 'synced' ? `${MSG.synced} · ${ago(lastSyncedAt())}` : MSG[s];
   statusEl.dataset.state = s;
   const has = hasPassphrase();
-  toggle.textContent = has ? 'Αλλαγή κωδικού' : 'Ενεργοποίηση';
+  toggle.textContent = has ? 'Αλλαγή' : 'Ενεργοποίηση';
   forget.hidden = !has;
   if (s === 'unauthorized') form.hidden = false;
 }

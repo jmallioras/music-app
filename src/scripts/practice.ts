@@ -21,10 +21,11 @@ import {
 } from '../lib/music';
 import { bump, startProgress, type GoalKind } from '../lib/progress';
 import { renderStaff } from '../lib/staff';
+import { mountEar } from './ear-practice';
 import { mountGoals } from './goals';
 import { button, chipRow, h, mark, pick, staffBox } from './ui';
 
-const KINDS: GoalKind[] = ['iv', 'keys', 'ch'];
+const KINDS: GoalKind[] = ['iv', 'keys', 'ch', 'ear'];
 const $ = (id: string) => document.getElementById(id)!;
 
 /* ---------- tabs ---------- */
@@ -82,6 +83,8 @@ function genIv(): IvQ {
     const q = wpick(ref.perfect ? QP : QM);
     const hi = spell(lo, n - 1, ref.semis + q[1]);
     if (Math.abs(hi.a) > 1) continue;
+    // E–F♭ (2η ελαττωμένη) is 0 semitones: it sounds like a unison and only confuses.
+    if (ref.semis + q[1] <= 0) continue;
     if (awkward(hi) && Math.random() < 0.7) continue;
     return { lo, hi, n, q: q[0], semis: ref.semis + q[1], ref: ref.semis, perfect: ref.perfect };
   }
@@ -147,6 +150,7 @@ function renderKeys() {
   const k = pick(MAJOR_KEYS.filter((x) => x !== lastKey));
   lastKey = k;
   let sig: number | undefined;
+  let sigOk = false;
   const p = $('p-keys');
   p.innerHTML = `<p class="q">${greekName(k.tonic)} μείζονα<small>Βήμα 1: πόσες αλλοιώσεις έχει ο οπλισμός;</small></p>`;
   const opts = [{ t: '0', v: 0 }];
@@ -167,6 +171,7 @@ function renderKeys() {
 
   c1.addEventListener('click', () => {
     const ok = sig === k.fifths;
+    sigOk = ok;
     mark(r, k.fifths, sig);
     a1.hidden = true;
     const order = k.fifths > 0 ? SHARP_ORDER.slice(0, k.fifths).map((l) => `${GREEK[l]}♯`) : FLAT_ORDER.slice(0, -k.fifths).map((l) => `${GREEK[l]}♭`);
@@ -252,7 +257,8 @@ function renderKeys() {
         ),
         h('p', { class: 'hint' }, 'Με οπλισμό στην αρχή, οι νότες δεν χρειάζονται δικές τους αλλοιώσεις.'),
       );
-      if (good === 7) bump('keys');
+      if (good === 7 && sigOk) bump('keys');
+      else if (good === 7) fb2.insertAdjacentHTML('beforeend', '<br>Ο στόχος μετράει όταν είναι σωστά και ο οπλισμός και οι 7 συγχορδίες.');
     });
   }
 }
@@ -380,3 +386,4 @@ showTab(KINDS.includes(initial) ? initial : 'iv');
 renderIv();
 renderKeys();
 newRoot();
+mountEar($('p-ear'));

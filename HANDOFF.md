@@ -191,3 +191,5 @@ M1–M6 ολοκληρωμένα. Site: https://phenomenal-eclair-58dc22.netlify
 - PWA χωρίς `@vite-pwa/astro`: το `integrations/service-worker.ts` γράφει το `dist/sw.js` με precache όλων των αρχείων (σελίδες network-first, assets cache-first).
 - Η πρόοδος περιλαμβάνει και τα checkboxes των μαθημάτων (`tasks`, κερδίζει η πιο πρόσφατη αλλαγή ανά μάθημα).
 - Το passphrase στέλνεται URI-encoded στο `x-passphrase`, ώστε να δουλεύουν και ελληνικά.
+- Άσκηση ακοής (καρτέλα «Ακοή», `/practice/#ear`): `src/lib/ear.ts` (ερωτήσεις), `src/lib/audio.ts` (Web Audio synth, ξεκλείδωμα iOS), `src/scripts/ear-practice.ts` (UI). Ανιόντα, κατιόντα, μικτά, αρμονικά. Στόχος `ear` 10/μέρα, εκτός σερί.
+- Εμφάνιση τύπου iOS: system font, grouped κάρτες, δαχτυλίδια στόχων, θολό tab bar με safe-area, view transitions.

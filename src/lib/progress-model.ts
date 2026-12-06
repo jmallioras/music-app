@@ -6,7 +6,7 @@
  * - lesson checklists → the most recently changed copy of each lesson wins.
  */
 
-export type GoalKind = 'iv' | 'keys' | 'ch';
+export type GoalKind = 'iv' | 'keys' | 'ch' | 'ear';
 export type DayCounts = Record<GoalKind, number>;
 
 export interface TaskState {
@@ -23,8 +23,11 @@ export interface Progress {
   updatedAt: number;
 }
 
-export const GOALS: DayCounts = { iv: 10, keys: 2, ch: 1 };
-export const GOAL_KINDS: GoalKind[] = ['iv', 'keys', 'ch'];
+export const GOALS: DayCounts = { iv: 10, keys: 2, ch: 1, ear: 10 };
+export const GOAL_KINDS: GoalKind[] = ['iv', 'keys', 'ch', 'ear'];
+/** The streak counts the original three goals; the ear goal is extra (added Dec 2026). */
+export const STREAK_KINDS: GoalKind[] = ['iv', 'keys', 'ch'];
+export const emptyDay = (): DayCounts => ({ iv: 0, keys: 0, ch: 0, ear: 0 });
 
 export const emptyProgress = (): Progress => ({ days: {}, drill: { best: 0 }, tasks: {}, updatedAt: 0 });
 
@@ -45,7 +48,7 @@ export function sanitize(raw: unknown): Progress {
     for (const [k, v] of Object.entries(r.days as Record<string, unknown>)) {
       if (!DAY_RE.test(k) || !v || typeof v !== 'object') continue;
       const d = v as Record<string, unknown>;
-      p.days[k] = { iv: count(d.iv), keys: count(d.keys), ch: count(d.ch) };
+      p.days[k] = { iv: count(d.iv), keys: count(d.keys), ch: count(d.ch), ear: count(d.ear) };
     }
   }
   if (r.drill && typeof r.drill === 'object') p.drill.best = count((r.drill as Record<string, unknown>).best);
@@ -66,11 +69,9 @@ export function merge(a: Progress, b: Progress): Progress {
   for (const k of new Set([...Object.keys(a.days), ...Object.keys(b.days)])) {
     const x = a.days[k];
     const y = b.days[k];
-    out.days[k] = {
-      iv: Math.max(x?.iv ?? 0, y?.iv ?? 0),
-      keys: Math.max(x?.keys ?? 0, y?.keys ?? 0),
-      ch: Math.max(x?.ch ?? 0, y?.ch ?? 0),
-    };
+    const d = emptyDay();
+    for (const g of GOAL_KINDS) d[g] = Math.max(x?.[g] ?? 0, y?.[g] ?? 0);
+    out.days[k] = d;
   }
   out.drill.best = Math.max(a.drill.best, b.drill.best);
   for (const k of new Set([...Object.keys(a.tasks), ...Object.keys(b.tasks)])) {
@@ -89,7 +90,7 @@ export function sameData(a: Progress, b: Progress): boolean {
   return strip(a) === strip(b);
 }
 
-export const dayComplete = (d?: DayCounts) => !!d && GOAL_KINDS.every((k) => d[k] >= GOALS[k]);
+export const dayComplete = (d?: DayCounts) => !!d && STREAK_KINDS.every((k) => d[k] >= GOALS[k]);
 
 /**
  * Days in a row with all three goals met, ending today

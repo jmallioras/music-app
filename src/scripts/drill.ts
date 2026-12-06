@@ -18,6 +18,7 @@ let run = 0;
 let avg: number | null = null;
 let shownAt = 0;
 let locked = false;
+let timer: ReturnType<typeof setTimeout> | undefined;
 
 const staffEl = $('drill-staff');
 const fb = $('feedback');
@@ -29,6 +30,7 @@ function draw(color?: Color) {
 }
 
 function next() {
+  clearTimeout(timer);
   const clef: Clef = mode === 'mixed' ? (Math.random() < 0.5 ? 'treble' : 'bass') : mode;
   let n: Note;
   do n = NOTES[clef][Math.floor(Math.random() * 13)];
@@ -68,7 +70,7 @@ function answer(l: number) {
   $('score').textContent = String(score);
   $('run').textContent = String(run);
   $('avg').textContent = avg === null ? '—' : `${Math.round(avg)} ms`;
-  setTimeout(next, l === current.n.l ? 550 : 1100);
+  timer = setTimeout(next, l === current.n.l ? 550 : 1100);
 }
 
 function setMode(m: Mode) {

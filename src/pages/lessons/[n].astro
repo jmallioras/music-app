@@ -23,7 +23,7 @@ const { Content } = await render(lesson);
 <Base title={`Μάθημα ${lesson.data.number}`}>
   <article data-lesson={lesson.data.number}>
     <header>
-      <a class="back" href="/lessons/">← Μαθήματα</a>
+      <a class="back" href="/lessons/"><span aria-hidden="true" style="font-size:22px;line-height:1">‹</span> Μαθήματα</a>
       <p class="kicker">Μάθημα {lesson.data.number} · <time datetime={isoDate(lesson.data.date)}>{formatDate(lesson.data.date)}</time></p>
       <h1>{lesson.data.title}</h1>
     </header>
@@ -66,14 +66,14 @@ const { Content } = await render(lesson);
 </script>
 
 <style>
-  header{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
-  .back{color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:8px;align-self:flex-start}
-  .back:hover{color:var(--accent)}
-  .kicker{margin:0;color:var(--accent);font:600 13px var(--body);letter-spacing:.02em}
-  h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,6vw,34px);letter-spacing:-.01em;margin:0;line-height:1.1;text-wrap:balance}
-  .pager{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-  .pager a{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
-  .pager a:hover{border-color:var(--accent)}
+  header{display:flex;flex-direction:column;gap:6px;margin-bottom:4px;padding-top:2px}
+  .back{color:var(--accent);text-decoration:none;font-size:16px;margin:0 0 10px -2px;align-self:flex-start;display:inline-flex;align-items:center;gap:2px;min-height:32px}
+  .back:active{opacity:.6}
+  .kicker{margin:0;color:var(--muted);font:600 13px var(--body);letter-spacing:.02em;text-transform:uppercase}
+  h1{font-family:var(--display);font-weight:800;font-size:32px;letter-spacing:-.02em;margin:0;line-height:1.1;text-wrap:balance}
+  .pager{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+  .pager a{display:flex;flex-direction:column;gap:2px;background:var(--card);box-shadow:var(--shadow);border-radius:var(--radius);padding:12px 14px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;line-height:1.3}
+  .pager a:active{background:var(--card-2)}
   .pager .next{text-align:right}
-  .pager small{color:var(--muted);font-weight:500;font-size:12px}
+  .pager small{color:var(--accent);font-weight:600;font-size:12.5px}
 </style>

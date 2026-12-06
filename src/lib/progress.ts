@@ -3,7 +3,7 @@
  * and a PUT to the sync function merges it with the server copy.
  * One request syncs both ways: the server merges and returns the result.
  */
-import { emptyProgress, fromLegacy, merge, sameData, sanitize, type GoalKind, type Progress } from './progress-model';
+import { emptyDay, emptyProgress, fromLegacy, merge, sameData, sanitize, type GoalKind, type Progress } from './progress-model';
 import { dayKey } from './progress-model';
 
 export * from './progress-model';
@@ -100,7 +100,7 @@ export function onSyncStatus(fn: (s: SyncStatus) => void) {
   return () => statusListeners.delete(fn);
 }
 
-export const today = () => state.days[dayKey()] ?? { iv: 0, keys: 0, ch: 0 };
+export const today = () => state.days[dayKey()] ?? emptyDay();
 
 /** +1 on today's counter for a goal. */
 export function bump(kind: GoalKind) {
@@ -134,9 +134,20 @@ function scheduleSync() {
   timer = setTimeout(() => void sync(), 1500);
 }
 
+let again = false;
+
+/** Sync now. Calls during a running sync collapse into one follow-up sync. */
 export function sync(): Promise<void> {
-  if (inflight) return inflight.then(() => sync());
-  inflight = doSync().finally(() => {
+  if (inflight) {
+    again = true;
+    return inflight;
+  }
+  inflight = (async () => {
+    do {
+      again = false;
+      await doSync();
+    } while (again);
+  })().finally(() => {
     inflight = undefined;
   });
   return inflight;

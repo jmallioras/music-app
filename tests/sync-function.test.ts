@@ -36,7 +36,7 @@ beforeEach(() => {
   env.APP_PASSPHRASE = 'correct horse';
 });
 
-const day = (iv: number, keys: number, ch: number) => ({ iv, keys, ch });
+const day = (iv: number, keys: number, ch: number, ear = 0) => ({ iv, keys, ch, ear });
 
 describe('progress function', () => {
   it('503 when the passphrase is not configured', async () => {

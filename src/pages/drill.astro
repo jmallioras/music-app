@@ -10,7 +10,7 @@ import Base from '../layouts/Base.astro';
   </header>
 
   <div class="controls">
-    <div class="seg" role="group" aria-label="Κλειδί">
+    <div class="seg page-seg" role="group" aria-label="Κλειδί">
       <button type="button" data-clef="treble" aria-pressed="true">Σολ <span class="music">𝄞</span></button>
       <button type="button" data-clef="bass" aria-pressed="false">Φα <span class="music">𝄢</span></button>
       <button type="button" data-clef="mixed" aria-pressed="false">Μικτό</button>
@@ -25,7 +25,7 @@ import Base from '../layouts/Base.astro';
   <div class="card staffcard" id="drill-staff"></div>
   <p class="feedback" id="feedback" aria-live="polite">&nbsp;</p>
   <div class="answers" id="answers"></div>
-  <p class="hint center">Πλήκτρα <b>C D E F G A B</b> για γρήγορη απάντηση · καλύτερο σερί: <b id="best">0</b></p>
+  <p class="hint center"><span class="kbd">Πλήκτρα <b>C D E F G A B</b> για γρήγορη απάντηση · </span>καλύτερο σερί: <b id="best">0</b></p>
 </Base>
 
 <script>
@@ -33,23 +33,27 @@ import Base from '../layouts/Base.astro';
 </script>
 
 <style is:global>
-  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-  .stats{display:flex;gap:8px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-width:68px;text-align:center}
-  .stat b{display:block;font-family:var(--display);font-size:19px;font-variant-numeric:tabular-nums}
-  .stat span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-  .staffcard{align-items:center;padding:8px}
-  .staffcard .staff-svg{width:min(100%,300px);height:auto;min-width:0!important}
-  .feedback{min-height:22px;text-align:center;font-size:15px;font-weight:600;margin:0}
+  .controls{display:flex;flex-direction:column;gap:12px}
+  .controls .seg{align-self:stretch}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .stat{padding:10px 8px;text-align:center}
+  .stat + .stat{border-left:.5px solid var(--line)}
+  .stat b{display:block;font:800 22px var(--display);font-variant-numeric:tabular-nums}
+  .stat span{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .staffcard{align-items:center;padding:12px 8px}
+  .staffcard .staff-svg{width:min(100%,320px);height:auto;min-width:0!important}
+  .feedback{min-height:24px;text-align:center;font-size:17px;font-weight:700;margin:0}
   .feedback.ok{color:var(--good)}
   .feedback.no{color:var(--bad)}
-  .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
-  .ans{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 4px 8px;font:700 18px var(--display);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;touch-action:manipulation}
-  .ans small{font:500 11px var(--body);color:var(--muted)}
-  .ans:hover{border-color:var(--accent)}
-  .ans:active{transform:translateY(1px)}
-  .ans.flash-ok{background:var(--good-soft);border-color:var(--good)}
-  .ans.flash-no{background:var(--bad-soft);border-color:var(--bad)}
+  .answers{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .ans{border:0;background:var(--card);box-shadow:var(--shadow);border-radius:12px;min-height:64px;padding:8px 0 6px;font:700 15px var(--display);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation;transition:transform .08s,background-color .15s}
+  .ans small{font:600 11px var(--body);color:var(--muted)}
+  .ans:active{transform:scale(.93)}
+  .ans.flash-ok{background:var(--good);color:#fff}
+  .ans.flash-no{background:var(--bad);color:#fff}
+  .ans.flash-ok small,.ans.flash-no small{color:inherit}
   .hint.center{text-align:center}
   .hint b{color:var(--ink)}
+  @media (hover:none) and (pointer:coarse){.kbd{display:none}}
+  @media (min-width:560px){.answers{gap:8px}.ans{font-size:18px;min-height:72px}}
 </style>

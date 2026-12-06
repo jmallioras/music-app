@@ -1,26 +1,37 @@
-/** Daily goals strip + streak, live-updating from the progress store. */
+/** Daily goals as activity rings + streak, live-updating from the progress store. */
 import { GOAL_KINDS, GOALS, getProgress, onProgress, streak, today, type GoalKind } from '../lib/progress';
 
-const TXT: Record<GoalKind, string> = { iv: 'Διαστήματα', keys: 'Τονικότητες', ch: 'Συγχορδίες' };
-const UNIT: Record<GoalKind, string> = { iv: 'σωστά', keys: 'πλήρεις', ch: 'νότα, όλα τα είδη' };
+export const GOAL_TXT: Record<GoalKind, string> = { iv: 'Διαστήματα', keys: 'Τονικότητες', ch: 'Συγχορδίες', ear: 'Ακοή' };
+const UNIT: Record<GoalKind, string> = { iv: 'σωστά', keys: 'πλήρεις', ch: 'νότα, όλα τα είδη', ear: 'σωστά' };
+const R = 23;
+const C = 2 * Math.PI * R;
 
-export function mountGoals(el: HTMLElement, streakEl: HTMLElement | null, onGoal: (k: GoalKind) => void, asLinks = false) {
+function ring(value: number, goal: number) {
+  const f = Math.min(value / goal, 1);
+  return `<span class="ring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="track" cx="26" cy="26" r="${R}"/><circle class="val" cx="26" cy="26" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}"/></svg><b>${value >= goal ? '✓' : `${value}/${goal}`}</b></span>`;
+}
+
+/** Renders the rings into `el`; each ring links to (or opens) its exercise. */
+export function mountGoals(el: HTMLElement, streakEl: HTMLElement | null, onGoal?: (k: GoalKind) => void) {
   const render = () => {
     const d = today();
     el.innerHTML = '';
     for (const k of GOAL_KINDS) {
-      const v = Math.min(d[k], GOALS[k]);
       const done = d[k] >= GOALS[k];
-      const b = document.createElement(asLinks ? 'a' : 'button');
+      const b = document.createElement(onGoal ? 'button' : 'a');
       b.className = 'goal' + (done ? ' done' : '');
       if (b instanceof HTMLAnchorElement) b.href = `/practice/#${k}`;
       else b.type = 'button';
-      b.title = `Στόχος: ${GOALS[k]} ${UNIT[k]}`;
-      b.innerHTML = `<span class="gl">${TXT[k]}</span><span class="gv">${done ? '✓ ' : ''}${v}/${GOALS[k]}</span><span class="bar"><i style="width:${(v / GOALS[k]) * 100}%"></i></span>`;
-      if (!asLinks) b.addEventListener('click', () => onGoal(k));
+      b.setAttribute('aria-label', `${GOAL_TXT[k]}: ${Math.min(d[k], GOALS[k])} από ${GOALS[k]} ${UNIT[k]}`);
+      b.innerHTML = `${ring(d[k], GOALS[k])}<span class="gl">${GOAL_TXT[k]}</span>`;
+      if (onGoal) b.addEventListener('click', () => onGoal(k));
       el.appendChild(b);
     }
-    if (streakEl) streakEl.textContent = String(streak(getProgress()));
+    if (streakEl) {
+      const n = streak(getProgress());
+      streakEl.textContent = String(n);
+      streakEl.classList.toggle('on', n > 0);
+    }
   };
   render();
   onProgress(render);
