@@ -256,3 +256,95 @@ export function diatonicSevenths(tonic: Note): DiatonicChord[] {
       return { degree: ROMAN[i], root, type, symbol: chordSymbol(root, type), notes: buildChord(root, type) };
     });
 }
+
+/* ---------- ii–V–I guide-tone cycle (Μάθημα 9) ---------- */
+
+/**
+ * Tonics of the cycle: from each Imaj7 the left hand steps up a semitone and
+ * lands on the ii of the key a semitone lower, so the keys go down chromatically.
+ */
+export const CYCLE_TONICS: Note[] = [
+  note(0), note(6), note(6, -1), note(5), note(5, -1), note(4),
+  note(4, -1), note(3), note(2), note(2, -1), note(1), note(1, -1),
+];
+
+export interface CycleChord {
+  degree: 'ii' | 'V' | 'I';
+  symbol: string;
+  /** Left hand: the root, between F2 and E3 (no ledger lines on the bass staff). */
+  root: Note;
+  /** Right hand: the 3rd and 7th, low note first. */
+  rh: [Note, Note];
+  /** Which right-hand voices moved by step from the previous chord. */
+  moved: [boolean, boolean];
+  /** Index of the voice that jumped up an octave (position change), if any. */
+  swapped?: number;
+  /** True for the 3rd (lower) voice being the 3rd of the chord: position A. */
+  thirdBelow: boolean;
+}
+
+export interface CycleKey {
+  tonic: Note;
+  chords: [CycleChord, CycleChord, CycleChord];
+}
+
+/** `pc` (letter + accidental) in the octave closest to semitone `ref`. */
+function nearestOctave(pc: Note, ref: number): Note {
+  const base = { l: pc.l, a: pc.a, o: 0 };
+  const o = Math.round((ref - semitones(base)) / 12);
+  return { ...base, o };
+}
+
+/** The right hand stays at or above this (middle C). */
+export const RH_FLOOR = note(0, 0, 4);
+const BASS_LOW = semitones(note(3, 0, 2)); // F2
+
+/**
+ * The ii–V–I cycle through all keys with left-hand roots and right-hand guide tones.
+ * Each voice moves to the nearest note of the next chord; at a ii, if the coming
+ * Imaj7 would take the low voice under middle C, that voice jumps up an octave.
+ */
+export function guideToneCycle(tonics: Note[] = CYCLE_TONICS): CycleKey[] {
+  const floor = semitones(RH_FLOOR);
+  let prev: [Note, Note] | undefined;
+  return tonics.map((tonic) => {
+    const specs = [
+      { degree: 'ii', root: spell(tonic, 1, 2), type: 'm7' },
+      { degree: 'V', root: spell(tonic, 4, 7), type: 'dom7' },
+      { degree: 'I', root: tonic, type: 'maj7' },
+    ] as const;
+    const chords = specs.map(({ degree, root, type }) => {
+      const c = buildChord(root, type);
+      const [third, seventh] = [c[1], c[3]];
+      let rh: [Note, Note];
+      let moved: [boolean, boolean] = [false, false];
+      let swapped: number | undefined;
+      if (!prev) {
+        const lo = nearestOctave(third, floor + 6);
+        while (semitones(lo) < floor) lo.o++;
+        const hi = nearestOctave(seventh, semitones(lo) + 6);
+        rh = [lo, hi];
+      } else {
+        const p = prev;
+        const cost = (x: Note, y: Note) => Math.abs(semitones(x) - semitones(p[0])) + Math.abs(semitones(y) - semitones(p[1]));
+        const a: [Note, Note] = [nearestOctave(third, semitones(p[0])), nearestOctave(seventh, semitones(p[1]))];
+        const b: [Note, Note] = [nearestOctave(seventh, semitones(p[0])), nearestOctave(third, semitones(p[1]))];
+        rh = cost(...a) <= cost(...b) ? a : b;
+        moved = [semitones(rh[0]) !== semitones(p[0]), semitones(rh[1]) !== semitones(p[1])];
+        // Both voices fall a semitone on the way to the I: make room first.
+        if (degree === 'ii' && semitones(rh[0]) - 1 < floor) {
+          rh = [rh[1], { ...rh[0], o: rh[0].o + 1 }];
+          swapped = 1;
+          moved = [false, false];
+        }
+      }
+      const r = nearestOctave(root, BASS_LOW + 5);
+      while (semitones(r) < BASS_LOW) r.o++;
+      while (semitones(r) > BASS_LOW + 11) r.o--;
+      prev = rh;
+      const thirdBelow = rh[0].l === third.l && rh[0].a === third.a;
+      return { degree, symbol: chordSymbol(root, type), root: r, rh, moved, swapped, thirdBelow } as CycleChord;
+    });
+    return { tonic, chords: chords as CycleKey['chords'] };
+  });
+}

@@ -328,3 +328,136 @@ export function renderStaffFigure(spec: StaffSpec): string {
       : '';
   return `<figure class="staff">${cap}<div class="staff-scroll">${renderStaff(spec)}</div></figure>`;
 }
+
+/* ---------- grand staff (right hand on treble, left hand on bass) ---------- */
+
+export interface GrandItem {
+  /** Shown above the treble staff, e.g. the chord symbol. " · " starts a new line. */
+  label?: string;
+  rh: (string | StaffNote)[];
+  lh: (string | StaffNote)[];
+  /** Shown under the bass staff. */
+  tag?: { text: string; color?: Color };
+}
+
+export interface GrandSpec {
+  key?: number;
+  items: (GrandItem | BarItem)[];
+  ariaLabel?: string;
+}
+
+/** Space between the treble's bottom line and the bass's top line. */
+const GRAND_GAP = 50;
+/** Grand staves are wider; they may shrink a little more before scrolling. */
+const GRAND_MIN_SCALE = 0.75;
+
+function drawNotes(out: string[], col: { x: number; notes: PlacedNote[] }, y: (s: number) => number) {
+  if (!col.notes.length) return;
+  const cx = col.x;
+  const maxDx = Math.max(0, ...col.notes.map((p) => p.dx));
+  const lo = Math.min(...col.notes.map((p) => p.step));
+  const hi = Math.max(...col.notes.map((p) => p.step));
+  for (let t = -2; t >= lo; t -= 2) out.push(ledger(cx, maxDx, y(t)));
+  for (let t = 10; t <= hi; t += 2) out.push(ledger(cx, maxDx, y(t)));
+  for (const p of col.notes) {
+    const nx = cx + p.dx;
+    const ny = y(p.step);
+    const cls = colorClass(p.n.color);
+    out.push(`<ellipse class="st-note${cls}" cx="${r(nx)}" cy="${r(ny)}" rx="${NOTE_RX}" ry="${NOTE_RY}" transform="rotate(-20 ${r(nx)} ${r(ny)})"/>`);
+    if (p.acc !== null) {
+      out.push(`<text class="st-glyph${cls}" x="${r(cx + p.accX)}" y="${r(ny + ACC_BASELINE[p.acc] * EM)}" font-size="${EM}" text-anchor="end">${ACC_GLYPH[p.acc]}</text>`);
+    }
+  }
+}
+
+/** Two staves joined: treble for the right hand, bass for the left, chords aligned. */
+export function renderGrandStaff(spec: GrandSpec): string {
+  const key = spec.key ?? 0;
+  if (!Number.isInteger(key) || Math.abs(key) > 7) throw new Error(`Key must be an integer in −7…7, got ${spec.key}`);
+  const sig = keySignature(key);
+  let x = 46;
+  const sigX = sig.map(() => (x += 11) - 11);
+  x += sig.length ? 20 : 12;
+
+  type Col = { kind: 'notes' | 'bar'; x: number; t: PlacedNote[]; b: PlacedNote[] };
+  const cols: Col[] = [];
+  const blocks: Block[] = [];
+  for (const item of spec.items) {
+    if ((item as BarItem).bar === true) {
+      x += 8;
+      cols.push({ kind: 'bar', x, t: [], b: [] });
+      x += 14;
+      continue;
+    }
+    const it = item as GrandItem;
+    const rh = it.rh.map(toNote);
+    const lh = it.lh.map(toNote);
+    if (!rh.length && !lh.length) throw new Error(`Item "${it.label ?? ''}" has no notes`);
+    const t = placeChord(rh, 'treble', key);
+    const b = placeChord(lh, 'bass', key);
+    const label = it.label ? it.label.split(' · ') : [];
+    const textW = Math.max(0, ...label.map((l, j) => textWidth(l, j ? LABEL_SIZE : LABEL_SIZE + 1)), it.tag ? textWidth(it.tag.text, TAG_SIZE) + 12 : 0);
+    const half = Math.max(t.left, t.right, b.left, b.right) + 5;
+    const width = Math.max(2 * half, textW + 6, 40);
+    cols.push({ kind: 'notes', x: x + width / 2, t: t.placed, b: b.placed });
+    blocks.push({ x: x + width / 2, width, label, tag: it.tag });
+    x += width;
+  }
+  const W = Math.ceil(Math.max(x + 12, 120));
+
+  const tSteps = cols.flatMap((c) => c.t.map((p) => p.step));
+  const bSteps = cols.flatMap((c) => c.b.map((p) => p.step));
+  const labelRows = Math.max(0, ...blocks.map((b) => b.label.length));
+  const hasTag = blocks.some((b) => b.tag);
+  const labelsH = labelRows ? labelRows * LINE_H + 4 : 0;
+  const tTop = labelsH + Math.max(1.34 * EM, Math.max(8, ...tSteps) * HALF + NOTE_RY + 4) + 4; // treble bottom line
+  const below = Math.max(0, -Math.min(0, ...tSteps) * HALF + NOTE_RY + 4) + Math.max(0, (Math.max(8, ...bSteps) - 8) * HALF + NOTE_RY + 4);
+  const bTop = tTop + Math.max(GRAND_GAP, below + 12) + 8 * HALF; // bass bottom line
+  const yt = (s: number) => tTop - s * HALF;
+  const yb = (s: number) => bTop - s * HALF;
+  const bassBottom = Math.max(yb(0) + 8, yb(Math.min(0, ...bSteps)) + NOTE_RY + 4);
+  const H = Math.ceil(bassBottom + (hasTag ? LINE_H + 10 : 4));
+
+  const out: string[] = [];
+  out.push(
+    `<svg class="staff-svg grand" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="min-width:${Math.round(W * GRAND_MIN_SCALE)}px" role="img" aria-label="${esc(spec.ariaLabel ?? 'Πεντάγραμμο για δύο χέρια')}">`,
+  );
+  for (const [y, clef] of [[yt, 'treble'], [yb, 'bass']] as const) {
+    for (let s = 0; s <= 8; s += 2) out.push(`<line class="st-line" x1="8" x2="${W - 4}" y1="${r(y(s))}" y2="${r(y(s))}"/>`);
+    out.push(`<text class="st-glyph" x="14" y="${r(y(0))}" font-size="${EM}">${CLEF_GLYPH[clef]}</text>`);
+    const steps = (key > 0 ? SHARP_STEPS : FLAT_STEPS).map((s) => (clef === 'bass' ? s - 2 : s));
+    sig.forEach((_, i) => {
+      const yy = y(steps[i]) + ACC_BASELINE[key > 0 ? 1 : -1] * EM;
+      out.push(`<text class="st-glyph" x="${r(sigX[i])}" y="${r(yy)}" font-size="${EM}">${ACC_GLYPH[key > 0 ? 1 : -1]}</text>`);
+    });
+  }
+  // System line and brace-like bracket on the left.
+  out.push(`<line class="st-bar" x1="8" x2="8" y1="${r(yt(8))}" y2="${r(yb(0))}"/>`);
+  out.push(`<path class="st-brace" d="M5 ${r(yt(8))} Q0 ${r((yt(8) + yb(0)) / 2 - 20)} 0 ${r((yt(8) + yb(0)) / 2)} Q0 ${r((yt(8) + yb(0)) / 2 + 20)} 5 ${r(yb(0))}"/>`);
+
+  for (const c of cols) {
+    if (c.kind === 'bar') {
+      out.push(`<line class="st-bar" x1="${r(c.x)}" x2="${r(c.x)}" y1="${r(yt(8))}" y2="${r(yb(0))}"/>`);
+      continue;
+    }
+    drawNotes(out, { x: c.x, notes: c.t }, yt);
+    drawNotes(out, { x: c.x, notes: c.b }, yb);
+  }
+  for (const b of blocks) {
+    b.label.forEach((line, i) => {
+      const ly = (i + 1) * LINE_H - 1;
+      out.push(`<text class="st-label${i === 0 ? ' st-sym' : ''}" x="${r(b.x)}" y="${r(ly)}" font-size="${i === 0 ? LABEL_SIZE + 2 : LABEL_SIZE}" text-anchor="middle">${esc(line)}</text>`);
+    });
+    if (b.tag) {
+      const ty = bassBottom + 4;
+      const tw = textWidth(b.tag.text, TAG_SIZE) + 12;
+      const cls = colorClass(b.tag.color ?? 'accent');
+      out.push(
+        `<rect class="st-tag${cls}" x="${r(b.x - tw / 2)}" y="${r(ty)}" width="${r(tw)}" height="${LINE_H + 2}" rx="${(LINE_H + 2) / 2}"/>`,
+        `<text class="st-tagtext${cls}" x="${r(b.x)}" y="${r(ty + LINE_H - 2)}" font-size="${TAG_SIZE}" text-anchor="middle">${esc(b.tag.text)}</text>`,
+      );
+    }
+  }
+  out.push('</svg>');
+  return out.join('');
+}

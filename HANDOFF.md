@@ -193,3 +193,4 @@ M1–M6 ολοκληρωμένα. Site: https://phenomenal-eclair-58dc22.netlify
 - Το passphrase στέλνεται URI-encoded στο `x-passphrase`, ώστε να δουλεύουν και ελληνικά.
 - Άσκηση ακοής (καρτέλα «Ακοή», `/practice/#ear`): `src/lib/ear.ts` (ερωτήσεις), `src/lib/audio.ts` (Web Audio synth, ξεκλείδωμα iOS), `src/scripts/ear-practice.ts` (UI). Ανιόντα, κατιόντα, μικτά, αρμονικά. Στόχος `ear` 10/μέρα, εκτός σερί.
 - Εμφάνιση τύπου iOS: system font, grouped κάρτες, δαχτυλίδια στόχων, θολό tab bar με safe-area, view transitions.
+- Μάθημα 9: block ```cycle (`src/lib/cycle.ts`) = διαδραστικός κύκλος ii–V–I σε grand staff (`renderGrandStaff` στο `staff.ts`, δεδομένα από `guideToneCycle` στο `music.ts`), δύο τονικότητες ανά σελίδα, με κουμπιά «Επόμενες» και «Άκου». Το script είναι στο `src/pages/lessons/[n].astro`.

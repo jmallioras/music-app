@@ -37,6 +37,7 @@ const { Content } = await render(lesson);
 
 <script>
   // Task-list checkboxes: tappable, saved with the progress (synced across devices).
+  import { playSequence, unlockAudio } from '../../lib/audio';
   import { getProgress, onProgress, setTasks, startProgress } from '../../lib/progress';
 
   const article = document.querySelector<HTMLElement>('article[data-lesson]');
@@ -63,6 +64,42 @@ const { Content } = await render(lesson);
     paint();
     onProgress(paint);
   }
+
+  // ```cycle widgets: one page at a time, with sound.
+  const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
+  document.querySelectorAll<HTMLElement>('[data-cycle]').forEach((fig) => {
+    const pages = [...fig.querySelectorAll<HTMLElement>('.cycle-page')];
+    const nav = fig.querySelector<HTMLElement>('.cycle-nav')!;
+    const pos = nav.querySelector<HTMLElement>('.cycle-pos')!;
+    const prev = nav.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = nav.querySelector<HTMLButtonElement>('[data-next]')!;
+    const play = nav.querySelector<HTMLButtonElement>('[data-play]')!;
+    let i = 0;
+    let run = 0;
+    const show = (k: number) => {
+      i = (k + pages.length) % pages.length;
+      run++;
+      play.textContent = '▶ Άκου';
+      pages.forEach((p, j) => (p.hidden = j !== i));
+      pos.textContent = `${i + 1} / ${pages.length}`;
+      prev.disabled = i === 0;
+      next.textContent = i === pages.length - 1 ? 'Από την αρχή' : 'Επόμενες ›';
+    };
+    prev.addEventListener('click', () => show(i - 1));
+    next.addEventListener('click', () => show(i + 1));
+    play.addEventListener('click', async () => {
+      const me = ++run;
+      play.textContent = '■ Παίζει…';
+      const seq: number[][] = JSON.parse(pages[i].dataset.seq ?? '[]');
+      try {
+        await unlockAudio();
+        await playSequence(seq.map((c) => c.map(hz)), { gap: 1.3, dur: 1.5 });
+      } catch {}
+      if (me === run) play.textContent = '▶ Άκου';
+    });
+    nav.hidden = false;
+    show(0);
+  });
 </script>
 
 <style>

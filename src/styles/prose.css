@@ -36,3 +36,14 @@
 .prose .task-list-item input:checked::after{content:"";width:6px;height:11px;border:solid var(--card);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .prose .task-list-item input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .prose .task-list-item:has(input:checked){color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}
+
+/* ii–V–I cycle widget */
+.prose .cycle .cycle-page{display:flex;flex-direction:column;gap:6px}
+.prose .cycle .cycle-head{margin:4px 0 0;font:600 15px var(--body);color:var(--ink)}
+.prose .cycle .cycle-head b{display:inline-block;min-width:34px;color:var(--accent)}
+.prose .cycle .cycle-note{margin:0;font-size:14px;color:var(--muted);line-height:1.45}
+.prose .cycle .cycle-nav{display:flex;align-items:center;gap:8px;margin:10px 0 6px}
+.prose .cycle .cycle-nav .btn{min-height:44px;padding:0 16px;font-size:15px}
+.prose .cycle .cycle-nav [data-prev]{width:44px;padding:0;font-size:22px}
+.prose .cycle .cycle-nav [data-next]{margin-left:auto}
+.prose .cycle .cycle-pos{font:600 13px var(--body);color:var(--muted);font-variant-numeric:tabular-nums}

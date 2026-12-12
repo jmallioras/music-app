@@ -23,3 +23,5 @@
 .staff-svg .st-tag.st-warn{fill:var(--warn-soft)}
 .staff-svg .st-tag.st-crit{fill:var(--bad-soft)}
 .staff-svg .st-tag.st-good{fill:var(--good-soft)}
+.staff-svg .st-brace{fill:none;stroke:var(--staff);stroke-width:2;stroke-linecap:round}
+.staff-svg .st-label.st-sym{fill:var(--ink);font-weight:650}
