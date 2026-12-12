@@ -435,6 +435,9 @@ export function renderGrandStaff(spec: GrandSpec): string {
   out.push(`<line class="st-bar" x1="8" x2="8" y1="${r(yt(8))}" y2="${r(yb(0))}"/>`);
   out.push(`<path class="st-brace" d="M5 ${r(yt(8))} Q0 ${r((yt(8) + yb(0)) / 2 - 20)} 0 ${r((yt(8) + yb(0)) / 2)} Q0 ${r((yt(8) + yb(0)) / 2 + 20)} 5 ${r(yb(0))}"/>`);
 
+  // One highlight band per chord (behind everything else), for playback.
+  const bands = blocks.map((b, i) => `<rect class="st-hl" data-i="${i}" x="${r(b.x - b.width / 2 + 2)}" y="1" width="${r(b.width - 4)}" height="${r(H - 2)}" rx="8"/>`);
+  out.splice(1, 0, ...bands);
   for (const c of cols) {
     if (c.kind === 'bar') {
       out.push(`<line class="st-bar" x1="${r(c.x)}" x2="${r(c.x)}" y1="${r(yt(8))}" y2="${r(yb(0))}"/>`);

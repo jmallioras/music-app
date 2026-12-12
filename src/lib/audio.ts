@@ -76,26 +76,53 @@ export async function unlockAudio(): Promise<AudioContext> {
 }
 
 let playing: GainNode | undefined;
+let session = 0;
+
+/** Fade out and cancel whatever is playing. */
+export function stopAudio() {
+  session++;
+  if (playing && ctx) {
+    const old = playing;
+    old.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+    setTimeout(() => old.disconnect(), 300);
+  }
+  playing = undefined;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
+
+export interface PlayOptions {
+  /** Seconds between groups. */
+  gap?: number;
+  /** Seconds each note is held. */
+  dur?: number;
+  /** Called when group `i` starts sounding. */
+  onStep?: (i: number) => void;
+}
 
 /**
  * Play groups of frequencies one after another; notes in a group sound together.
- * Stops whatever was playing before. Resolves when the last note ends.
+ * Stops whatever was playing before. Each group is built just before it sounds,
+ * so a long sequence never floods the audio thread (phones glitch otherwise).
+ * Resolves true when the last note ends, false if stopped or replaced.
  */
-export async function playSequence(groups: number[][], { gap = 0.9, dur = 1.1 } = {}): Promise<void> {
+export async function playSequence(groups: number[][], { gap = 0.9, dur = 1.1, onStep }: PlayOptions = {}): Promise<boolean> {
   const c = await unlockAudio();
-  if (playing) {
-    const old = playing;
-    old.gain.setTargetAtTime(0, c.currentTime, 0.02);
-    setTimeout(() => old.disconnect(), 300);
-  }
+  stopAudio();
+  const me = session;
   const bus = c.createGain();
   bus.connect(master!);
   playing = bus;
-  const t0 = c.currentTime + 0.05;
+  const t0 = c.currentTime + 0.1;
   let end = t0;
-  groups.forEach((g, i) => {
-    for (const f of g) end = Math.max(end, scheduleNote(c, bus, f, t0 + i * gap, dur, g.length > 1 ? 0.65 : 0.8));
-  });
-  const ms = (t0 + (groups.length - 1) * gap + dur - c.currentTime) * 1000;
-  await new Promise((r) => setTimeout(r, Math.max(0, ms)));
+  for (let i = 0; i < groups.length; i++) {
+    const at = t0 + i * gap;
+    await sleep((at - 0.15 - c.currentTime) * 1000);
+    if (me !== session) return false;
+    const when = Math.max(at, c.currentTime + 0.03);
+    for (const f of groups[i]) end = Math.max(end, scheduleNote(c, bus, f, when, dur, groups[i].length > 1 ? 0.65 : 0.8));
+    if (onStep) setTimeout(() => me === session && onStep(i), (when - c.currentTime) * 1000);
+  }
+  await sleep((t0 + (groups.length - 1) * gap + dur - c.currentTime) * 1000);
+  return me === session;
 }
