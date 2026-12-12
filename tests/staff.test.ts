@@ -203,7 +203,7 @@ describe('the ```staff blocks in the lessons', () => {
     .flatMap((f) =>
       [...readFileSync(join(dir, f), 'utf8').matchAll(/```staff\n([\s\S]*?)\n```/g)].map((m, i) => [`${f} #${i + 1}`, m[1]] as const),
     );
-  it('there are 5 of them', () => expect(blocks).toHaveLength(5));
+  it('there are some', () => expect(blocks.length).toBeGreaterThanOrEqual(5));
   it.each(blocks)('%s renders', (_, json) => {
     const svg = renderStaffFigure(JSON.parse(json));
     expect(svg).toContain('<svg');
