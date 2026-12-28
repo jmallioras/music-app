@@ -14,6 +14,16 @@ const best = () => ($('drill-best').textContent = String(getProgress().drill.bes
 best();
 onProgress(best);
 
+/** A daily session left half-way (see session.ts). */
+function unfinished() {
+  try {
+    const d = JSON.parse(sessionStorage.getItem('theoria-session') ?? 'null');
+    return d?.url === '/session/' && Date.now() - d.at < 2 * 3600_000;
+  } catch {
+    return false;
+  }
+}
+
 /** The one button, what to practise more, and a one-line picture of what he knows. */
 function coach() {
   const now = Date.now();
@@ -22,7 +32,7 @@ function coach() {
   const due = dueCount(p, now);
   $('go-title').textContent = done ? 'Έγινε για σήμερα ✓' : '5 λεπτά σήμερα';
   $('go-sub').textContent = due ? `10 ερωτήσεις · ${due} για επανάληψη` : '10 ερωτήσεις από όλα, στο επίπεδό σου';
-  $('go').textContent = done ? 'Άλλες 10' : 'Ξεκίνα';
+  $('go').textContent = unfinished() ? 'Συνέχισε' : done ? 'Άλλες 10' : 'Ξεκίνα';
   $('go-card').classList.toggle('done', done > 0);
 
   const tips = advise(p, now);

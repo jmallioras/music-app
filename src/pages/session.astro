@@ -24,7 +24,12 @@ import Base from '../layouts/Base.astro';
   .ses-bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
   .ses-bar span{display:block;height:100%;width:0;border-radius:3px;background:var(--accent);transition:width .3s}
   .nb{white-space:nowrap}
-  #ses-card .actions .btn{scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+  /* The way forward stays in reach however long the explanation is. */
+  #ses-card .foot{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:2;margin:0 -4px;padding:4px;border-radius:999px}
+  #ses-card .foot .btn:disabled{opacity:1;background:var(--card-2);color:var(--muted)}
+  #ses-card .fb{scroll-margin-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  #ses-card .after{display:flex;flex-direction:column;gap:12px}
+  #ses-card .after:empty,#ses-card .foot:empty{display:none}
   .ses-skill{text-transform:none;letter-spacing:0;font-size:14px;margin:0;color:var(--accent)}
   .opts{display:grid;gap:8px}
   .opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -48,6 +53,7 @@ import Base from '../layouts/Base.astro';
   .key:first-child{margin-left:0}
   .ses-score{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 0 4px}
   .ses-score b{font:800 52px/1 var(--display);font-variant-numeric:tabular-nums}
+  .ses-score small{color:var(--muted);font-size:14px}
   .ses-score span{color:var(--muted);font-size:17px;font-weight:600}
   #ses-card p.fb{margin:0}
   .ses-wrong{list-style:none;margin:0;padding:0}

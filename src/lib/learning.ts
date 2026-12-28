@@ -25,14 +25,27 @@ function dueAfter(now: number, days: number): number {
 
 export const levelOf = (p: Progress, skill: SkillId): Level => p.skills[skill]?.lv ?? 1;
 
-/** An item after one more answer. `mixup` names the wrong pick. */
-export function nextStat(s: ItemStat | undefined, ok: boolean, now: number, mixup?: string): ItemStat {
+export interface AnswerExtra {
+  /** Names the wrong pick. */
+  mixup?: string;
+  /** He looked at the hint first. */
+  helped?: boolean;
+}
+
+/**
+ * An item after one more answer. Right with help is neither knowing nor a
+ * mistake: it counts half and comes back tomorrow without moving on.
+ */
+export function nextStat(s: ItemStat | undefined, ok: boolean, now: number, { mixup, helped }: AnswerExtra = {}): ItemStat {
   const n = (s?.n ?? 0) + 1;
-  const acc = s ? s.acc + ((ok ? 1 : 0) - s.acc) * Math.max(1 / n, 0.3) : ok ? 1 : 0;
+  const value = ok ? (helped ? 0.5 : 1) : 0;
+  const acc = s ? s.acc + (value - s.acc) * Math.max(1 / n, 0.3) : value;
   const out: ItemStat = { n, ok: (s?.ok ?? 0) + (ok ? 1 : 0), acc: Math.round(acc * 1000) / 1000, box: s?.box ?? 0, at: now, due: s?.due ?? 0 };
   if (!ok) {
     out.box = Math.floor(out.box / 2);
     out.due = now;
+  } else if (helped) {
+    if (now >= out.due) out.due = dueAfter(now, 1);
   } else if (now >= out.due) {
     // Repeating it before it is due proves little, so only a due answer moves it on.
     out.box = Math.min(out.box + 1, MAX_BOX);
@@ -59,18 +72,20 @@ export interface AnswerResult {
   levelUp?: Level;
 }
 
-export function applyAnswer(p: Progress, id: string, ok: boolean, now: number, mixup?: string): AnswerResult {
+export function applyAnswer(p: Progress, id: string, ok: boolean, now: number, extra: AnswerExtra = {}): AnswerResult {
   const item = itemById(id);
   if (!item) return { progress: p };
   const lv = levelOf(p, item.skill);
-  const hist = ((p.skills[item.skill]?.hist ?? '') + (ok ? '1' : '0')).slice(-WINDOW);
+  const before = p.skills[item.skill]?.hist ?? '';
+  // Right with help says nothing about being ready for harder ones.
+  const hist = ok && extra.helped ? before : (before + (ok ? '1' : '0')).slice(-WINDOW);
   const next: Progress = {
     ...p,
-    items: { ...p.items, [id]: nextStat(p.items[id], ok, now, mixup) },
+    items: { ...p.items, [id]: nextStat(p.items[id], ok, now, extra) },
     skills: { ...p.skills, [item.skill]: { lv, hist, at: now } },
     updatedAt: now,
   };
-  if (!ok || !readyToLevelUp(next, item.skill)) return { progress: next };
+  if (!ok || extra.helped || !readyToLevelUp(next, item.skill)) return { progress: next };
   const up = (lv + 1) as Level;
   next.skills[item.skill] = { lv: up, hist: '', at: now };
   return { progress: next, levelUp: up };

@@ -16,10 +16,21 @@ describe('spacing', () => {
     expect(nextStat(s, true, T0 + 60_000).due).toBe(s.due);
     s = nextStat(s, true, s.due + 1);
     expect(s.due).toBe(new Date(2027, 0, 1, 4, 0).getTime());
-    s = nextStat(s, false, T0 + 5 * DAY, '4η αυξημένη');
+    s = nextStat(s, false, T0 + 5 * DAY, { mixup: '4η αυξημένη' });
     expect(s.due).toBe(T0 + 5 * DAY);
     expect(s.mx).toEqual({ '4η αυξημένη': 1 });
     expect(s).toMatchObject({ n: 3, ok: 2, box: 1 });
+  });
+});
+
+describe('help', () => {
+  it('right with help is neither known nor wrong', () => {
+    const s = nextStat(undefined, true, T0, { helped: true });
+    expect(s).toMatchObject({ n: 1, ok: 1, acc: 0.5, box: 0 });
+    expect(s.due).toBe(new Date(2026, 11, 29, 4, 0).getTime());
+    const p = applyAnswer(emptyProgress(), 'iv:3m', true, T0, { helped: true }).progress;
+    expect(p.skills.iv.hist).toBe('');
+    expect(applyAnswer(p, 'iv:3m', false, T0, { helped: true }).progress.skills.iv.hist).toBe('0');
   });
 });
 
@@ -92,7 +103,7 @@ describe('how well he knows it', () => {
   });
   it('advises the weak spot first, with what it is confused with', () => {
     let p = run(emptyProgress(), [['ear:7', true]]);
-    for (let i = 0; i < 3; i++) p = applyAnswer(p, 'iv:5d', false, T0 + i, '4η αυξημένη').progress;
+    for (let i = 0; i < 3; i++) p = applyAnswer(p, 'iv:5d', false, T0 + i, { mixup: '4η αυξημένη' }).progress;
     const [first] = advise(p, T0 + DAY);
     expect(first.skill).toBe('iv');
     expect(first.why).toContain('5η ελαττωμένη (βάζεις 4η αυξημένη)');

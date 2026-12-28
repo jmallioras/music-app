@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { midi } from '../src/lib/ear';
 import { note } from '../src/lib/music';
-import { ask, itemById, ITEMS, itemsMatching, intervalPair, SKILLS } from '../src/lib/questions';
+import { ask, itemById, ITEMS, itemsMatching, intervalPair, SKILLS, taughtIn } from '../src/lib/questions';
 import { renderStaff } from '../src/lib/staff';
 import type { Level } from '../src/lib/progress-model';
 
@@ -29,6 +30,11 @@ describe('question bank', () => {
       for (const lv of [1, 2, 3] as Level[]) {
         for (const q of sample(item.id, lv, 60)) {
           const vs = q.options.map((o) => o.v);
+          if (q.press) {
+            expect(vs).toEqual([]);
+            expect(new Set(q.press.pcs).size).toBe(q.press.pcs.length);
+            continue;
+          }
           expect(vs.filter((v) => v === q.answer), `${item.id} ${q.prompt} ${vs}`).toHaveLength(1);
           expect(new Set(vs).size).toBe(vs.length);
           expect(new Set(q.options.map((o) => o.t)).size).toBe(vs.length);
@@ -98,6 +104,67 @@ describe('answers', () => {
   });
   it('plays what it asks', () => {
     for (const q of sample('ear:7', 1, 30)) expect(q.sound![1][0] / q.sound![0][0]).toBeCloseTo(2 ** (7 / 12), 5);
+  });
+});
+
+describe('help', () => {
+  it('hints without giving the answer, and explains the way to it', () => {
+    for (const item of ITEMS)
+      for (const lv of [1, 2, 3] as Level[])
+        for (const q of sample(item.id, lv, 60)) {
+          const where = `${item.id}: ${q.prompt} | ${q.hint} | ${q.answer}`;
+          expect(q.hint.length, where).toBeGreaterThan(20);
+          // These name every option, or list the notes of the staff by design.
+          if (!/^(fn|note|rh|deg|iv):/.test(item.id) && !q.prompt.startsWith('Τι είδος')) {
+            const words = ` ${q.hint.replace(/[.,:;()]/g, ' ')} `;
+            expect(words.includes(` ${q.answer} `), where).toBe(false);
+          }
+          const way = (q.steps ?? [q.explain]).join(' ');
+          expect(way, where).not.toMatch(/undefined|NaN/);
+          if (item.skill === 'deg' || item.skill === 'ch') expect(way + q.explain, where).toContain(q.answer);
+          for (const p of q.piano ?? []) for (const n of [...p.show, ...p.play.flat()]) {
+            expect(Math.abs(n.a), where).toBeLessThanOrEqual(2);
+            expect(midi(n)).toBeGreaterThan(35);
+            expect(midi(n)).toBeLessThan(97);
+          }
+          if (item.skill !== 'rh') expect(q.piano, where).toBeTruthy();
+        }
+  });
+  it('counts semitones to the note you hear', () => {
+    for (const q of sample('ear:3', 3, 60)) {
+      expect(q.hintSound).toHaveLength(4);
+      const heard = q.sound!.flat();
+      expect(q.hintSound![0][0]).toBeCloseTo(heard[0], 4);
+      expect(q.hintSound![3][0]).toBeCloseTo(heard[1], 4);
+    }
+  });
+  it('points every item to an existing heading', () => {
+    const dir = new URL('../src/content/lessons/', import.meta.url);
+    const slug = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '').replaceAll(' ', '-');
+    for (const item of ITEMS.filter((i) => i.skill !== 'note')) {
+      const ref = taughtIn(item.id)!;
+      const md = readFileSync(new URL(`${String(ref.n).padStart(2, '0')}.md`, dir), 'utf8');
+      const ids = [...md.matchAll(/^###? (.+)$/gm)].map((m) => slug(m[1]));
+      expect(ids, item.id).toContain(ref.id);
+    }
+  });
+});
+
+describe('played answers', () => {
+  const press = (id: string, prompt: string) => {
+    const q = sample(id).find((x) => x.press && x.prompt.includes(prompt));
+    if (!q) throw new Error(`No played "${prompt}"`);
+    return { ...q.press!, pcs: [...q.press!.pcs].sort((a, b) => a - b) };
+  };
+  it('asks for the right keys', () => {
+    expect(press('ch:m7', 'την Dm7').pcs).toEqual([0, 2, 5, 9]);
+    expect(press('gt:dom7', 'της F7').pcs).toEqual([3, 9]);
+    expect(press('deg:V', 'στη Ντο').pcs).toEqual([2, 5, 7, 11]);
+    expect(press('iv:3m', 'από το Λα').pcs).toEqual([0]);
+  });
+  it('moves the right voice at V → I', () => {
+    const q = sample('gt:falls').find((x) => x.prompt.startsWith('G7'))!;
+    expect(q.piano!.map((p) => p.show.map((n) => midi(n) % 12))).toEqual([[11, 5], [11, 4]]);
   });
 });
 

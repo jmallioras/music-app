@@ -11,7 +11,7 @@
  * Colours are CSS classes (see src/styles/staff.css), so the SVG follows
  * light/dark tokens.
  */
-import { ACC_GLYPH, diatonic, keyAccidental, keySignature, parseNote, type ParsedNote } from './music';
+import { ACC_GLYPH, diatonic, keyAccidental, keySignature, parseNote, semitones, type ParsedNote } from './music';
 
 export type Clef = 'treble' | 'bass';
 export type Color = 'accent' | 'warn' | 'crit' | 'good';
@@ -320,13 +320,21 @@ function ledger(cx: number, dx: number, yy: number): string {
   return `<line class="st-ledger" x1="${r(cx - NOTE_RX - 4)}" x2="${r(cx + dx + NOTE_RX + 4)}" y1="${r(yy)}" y2="${r(yy)}"/>`;
 }
 
+/** The notes as MIDI numbers for the lesson page's piano: one line per melodic group, one part per chord. */
+function playData(spec: StaffSpec): string {
+  const groups = (items?: Item[]) => (items ?? []).flatMap((it) => (isBar(it) || !it.notes.length ? [] : [it.notes.map((n) => semitones(toNote(n)) + 12)]));
+  const lines = groups(spec.groups).map((g) => ({ show: g, play: spec.melodic ? g.map((m) => [m]) : [g] }));
+  const parts = [...lines, ...groups(spec.chords).map((g) => ({ show: g, play: [g] }))];
+  return parts.length ? ` data-play="${esc(JSON.stringify(parts))}"` : '';
+}
+
 /** Render a staff inside a <figure> with title and subtitle as HTML (wraps on mobile). */
 export function renderStaffFigure(spec: StaffSpec): string {
   const cap =
     spec.title || spec.subtitle
       ? `<figcaption>${spec.title ? `<strong>${esc(spec.title)}</strong>` : ''}${spec.subtitle ? `<span>${esc(spec.subtitle)}</span>` : ''}</figcaption>`
       : '';
-  return `<figure class="staff">${cap}<div class="staff-scroll">${renderStaff(spec)}</div></figure>`;
+  return `<figure class="staff"${playData(spec)}>${cap}<div class="staff-scroll">${renderStaff(spec)}</div></figure>`;
 }
 
 /* ---------- grand staff (right hand on treble, left hand on bass) ---------- */

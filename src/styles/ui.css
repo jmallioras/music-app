@@ -80,6 +80,35 @@
 .lv-dots .n{background:var(--bad)}
 .toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:20;background:var(--good-soft);color:var(--ink);border-radius:14px;padding:12px 18px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.18);width:max-content;max-width:calc(100vw - 32px);text-align:center}
 
+/* ---------- piano ---------- */
+.pianobox{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.piano{position:relative;width:100%;max-width:420px;height:92px;border-radius:0 0 8px 8px;overflow:hidden;background:var(--staff);border:1px solid var(--staff);--key-w:#fff;--key-b:#26262b}
+.piano.tap{height:148px;touch-action:manipulation}
+.pk{position:absolute;top:0;display:flex;align-items:flex-end;justify-content:center;border:0;margin:0;padding:0 0 5px;font:600 11px/1.1 var(--body);-webkit-user-select:none;user-select:none}
+.pk span{pointer-events:none;white-space:nowrap}
+.pk.w{height:100%;background:var(--key-w);color:#55555c;box-shadow:inset 1px 0 0 var(--staff);border-radius:0 0 6px 6px}
+.pk.b{height:62%;background:var(--key-b);color:#fff;z-index:1;border-radius:0 0 4px 4px;font-size:9.5px}
+.pk.in{background:#c9d0fb;color:#1c2467}
+.pk.b.in{background:#7d8bea;color:#fff}
+.pk.on,.pk.sel,.pk.b.on,.pk.b.sel{background:#3446c4;color:#fff}
+.pk.fixed,.pk.b.fixed{background:#f0a24a;color:#3b2000}
+.pk.ok,.pk.b.ok{background:#248a3d;color:#fff}
+.pk.no,.pk.b.no{background:#d1263b;color:#fff}
+.tap .pk{cursor:pointer}
+.tap .pk:disabled{cursor:default}
+.tap .pk:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;z-index:2}
+.btn.small{min-height:44px;padding:0 16px;font-size:15px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .piano{--key-w:#dcdce2;--key-b:#0e0e11}}
+
+/* ---------- help ---------- */
+.link-btn{border:0;background:none;color:var(--accent);font:600 15px var(--body);min-height:44px;padding:0;cursor:pointer}
+.link-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.help{margin:-6px 0}
+.help-text{background:var(--warn-soft);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5;display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin:6px 0}
+.steps{margin:6px 0 0;padding-left:22px}
+.steps li + li{margin-top:3px}
+.lesson-link{display:flex;width:fit-content;align-items:center;min-height:40px;color:var(--accent);font-weight:600;text-decoration:none}
+
 /* ---------- grouped list rows ---------- */
 .list{list-style:none;margin:0;padding:0;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
 .list > li + li .list-row{border-top:.5px solid var(--line)}

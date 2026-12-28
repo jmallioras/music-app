@@ -10,18 +10,19 @@ import {
   MAJOR_KEYS,
   majorScale,
   ROMAN,
-  SHARP_ORDER,
-  FLAT_ORDER,
   type MajorKey,
   type Note,
 } from '../lib/music';
 import { levelOf, nextItem } from '../lib/learning';
+import { chordPart, linePart } from '../lib/piano';
 import { bump, getProgress, recordAnswer, startProgress, type GoalKind, type Level } from '../lib/progress';
-import { chordRootsAt, chordTypesAt, explainInterval, intervalPair, itemById } from '../lib/questions';
+import { chordRootsAt, chordTypesAt, chordSteps, explainInterval, intervalHint, intervalPair, intervalPiano, intervalSteps, itemById, keyHint, keySteps } from '../lib/questions';
 import { renderStaff } from '../lib/staff';
 import { mountEar } from './ear-practice';
 import { mountGoals, mountStreak } from './goals';
+import { helpBox, lessonLink, stepsHtml } from './help';
 import { levelUpToast, mountLevel } from './levels';
+import { pianoPanel } from './piano-view';
 import { button, chipRow, h, mark, pick, staffBox } from './ui';
 
 const KINDS: GoalKind[] = ['iv', 'keys', 'ch', 'ear'];
@@ -41,8 +42,8 @@ function showTab(t: GoalKind, focus = false) {
 }
 
 /** Remember an answer and celebrate a new level. */
-function remember(id: string, ok: boolean, picked?: string) {
-  const up = recordAnswer(id, ok, ok ? undefined : picked);
+function remember(id: string, ok: boolean, helped: boolean, picked?: string) {
+  const up = recordAnswer(id, ok, { helped, mixup: ok ? undefined : picked });
   if (up) levelUpToast(itemById(id)!.skill, up);
 }
 
@@ -96,7 +97,8 @@ function renderIv() {
   nxt.addEventListener('click', renderIv);
   act.append(chk, nxt);
   const fb = h('div', { class: 'fb', 'aria-live': 'polite' });
-  p.append(l1, l2, act, fb);
+  const help = helpBox(intervalHint(Q.lo));
+  p.append(l1, l2, help.el, act, fb);
 
   function upd() {
     chk.disabled = !(ans.n && ans.q);
@@ -109,8 +111,11 @@ function renderIv() {
     nxt.hidden = false;
     nxt.focus();
     fb.className = `fb ${ok ? 'ok' : 'no'}`;
-    fb.innerHTML = `<b>${ok ? 'Σωστά!' : 'Όχι ακόμα.'}</b> ${explainInterval(Q.lo, Q.hi, Q.n, Q.q)}`;
-    remember(Q.id, ok, `${ans.n}η ${ans.q}`);
+    fb.innerHTML = ok ? `<b>Σωστά!</b> ${explainInterval(Q.lo, Q.hi, Q.n, Q.q)}` : `<b>Όχι ακόμα.</b> Είναι <b>${Q.n}η ${Q.q}</b>. ${stepsHtml(intervalSteps(Q.lo, Q.hi, Q.n, Q.q))}`;
+    if (!ok) fb.append(lessonLink(Q.id)!);
+    fb.after(pianoPanel(intervalPiano(Q.lo, Q.hi)));
+    help.close();
+    remember(Q.id, ok, help.used(), `${ans.n}η ${ans.q}`);
     if (ok) bump('iv');
   });
 }
@@ -143,18 +148,23 @@ function renderKeys() {
   const fb1 = h('div', { class: 'fb', 'aria-live': 'polite' });
   const step2 = h('div', { class: 'card-inner' });
   step2.hidden = true;
-  p.append(r, a1, fb1, step2);
+  const help = helpBox(keyHint(k.fifths));
+  p.append(r, help.el, a1, fb1, step2);
 
   c1.addEventListener('click', () => {
     const ok = sig === k.fifths;
     sigOk = ok;
-    remember(item.id, ok);
+    help.close();
+    remember(item.id, ok, help.used());
     mark(r, k.fifths, sig);
     a1.hidden = true;
-    const order = k.fifths > 0 ? SHARP_ORDER.slice(0, k.fifths).map((l) => `${GREEK[l]}♯`) : FLAT_ORDER.slice(0, -k.fifths).map((l) => `${GREEK[l]}♭`);
     fb1.className = `fb ${ok ? 'ok' : 'no'}`;
-    fb1.innerHTML = `<b>${ok ? 'Σωστά!' : 'Όχι.'}</b> Η ${greekName(k.tonic)} μείζονα έχει ${sigTxt(k.fifths)}${order.length ? ': ' + order.join(' ') : ''}.`;
+    fb1.innerHTML = `<b>${ok ? 'Σωστά!' : 'Όχι.'}</b> Η ${greekName(k.tonic)} μείζονα έχει ${sigTxt(k.fifths)}. ${stepsHtml(keySteps(k.fifths))}`;
+    if (!ok) fb1.append(lessonLink(item.id)!);
     const scale = majorScale(k.tonic);
+    fb1.after(
+      pianoPanel([linePart(scale)]),
+    );
     fb1.after(
       staffBox(
         renderStaff({
@@ -325,14 +335,15 @@ function renderCh() {
       if (ans[j] !== tones[j].a) ok = false;
     });
     if (ok && !hint.disabled) chScore++;
-    // Right only after seeing the recipe does not show that he knows it.
-    remember(`ch:${T.id}`, ok && !hint.disabled);
+    remember(`ch:${T.id}`, ok, hint.disabled);
     c.hidden = true;
     hint.hidden = true;
     n.hidden = false;
     n.focus();
     fb.className = `fb ${ok ? 'ok' : 'no'}`;
-    fb.innerHTML = `<b>${ok ? 'Σωστά!' : 'Όχι ακόμα.'}</b> ${latinName(root)}${T.symbol} = <b>${[root, ...tones].map(greekName).join(' – ')}</b><br>${T.recipe} (ημιτόνια από τη ρίζα: ${T.semis.join(', ')}).`;
+    fb.innerHTML = `<b>${ok ? 'Σωστά!' : 'Όχι ακόμα.'}</b> ${latinName(root)}${T.symbol} = <b>${[root, ...tones].map(greekName).join(' – ')}</b>${stepsHtml(chordSteps(root, T).slice(0, 2))}`;
+    if (!ok) fb.append(lessonLink(`ch:${T.id}`)!);
+    fb.after(pianoPanel([chordPart([root, ...tones])]));
     pre.innerHTML = renderStaff({ ariaLabel: `${latinName(root)}${T.symbol}`, chords: [{ notes: [root, ...tones].map(formatNote) }] });
     if (chIdx === chTypes.length - 1) bump('ch');
   });

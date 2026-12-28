@@ -4,9 +4,12 @@ import { DIRECTION_LABEL, EAR_INTERVALS, earInterval, frequency, makeQuestion, p
 import { formatNote, greekName } from '../lib/music';
 import { levelOf, nextItem } from '../lib/learning';
 import { bump, getProgress, recordAnswer } from '../lib/progress';
-import { EAR_DIRS, earSemisAt } from '../lib/questions';
+import { EAR_DIRS, EAR_HINT, earSemisAt, earTune, semitoneRun } from '../lib/questions';
 import { renderStaff } from '../lib/staff';
+import { chordPart } from '../lib/piano';
+import { helpBox, type Help } from './help';
 import { levelUpToast, mountLevel } from './levels';
+import { pianoPanel } from './piano-view';
 import { button, h, staffBox } from './ui';
 
 type Mode = 'up' | 'down' | 'mixed' | 'harmonic';
@@ -151,7 +154,9 @@ export function mountEar(panel: HTMLElement) {
   after.hidden = true;
 
   ownBox.append(modeSeg, setBox);
-  panel.append(levels, ownBox, player, answers, fb, after, ownBtn);
+  const helpSlot = h('div');
+  let help: Help | undefined;
+  panel.append(levels, ownBox, player, answers, helpSlot, fb, after, ownBtn);
 
   function paintScore() {
     score.textContent = total ? `${right}/${total} σωστά σε αυτή τη συνεδρία` : '';
@@ -177,6 +182,8 @@ export function mountEar(panel: HTMLElement) {
     fb.innerHTML = '';
     after.hidden = true;
     after.innerHTML = '';
+    help = helpBox(EAR_HINT, semitoneRun(q));
+    helpSlot.replaceChildren(help.el);
     paintAnswers();
     if (silent) {
       status.textContent = 'Πάτα για να ακούσεις';
@@ -209,24 +216,24 @@ export function mountEar(panel: HTMLElement) {
       right++;
       bump('ear');
     }
-    const up = recordAnswer(`ear:${q.iv.semis}`, ok, ok ? undefined : semis === 6 ? 'τρίτονο' : earInterval(semis).name);
+    const up = recordAnswer(`ear:${q.iv.semis}`, ok, { helped: help?.used(), mixup: ok ? undefined : semis === 6 ? 'τρίτονο' : earInterval(semis).name });
+    help?.close();
     if (up) levelUpToast('ear', up);
     answers.classList.add('locked');
     btn.classList.add(ok ? 'ok' : 'no');
     answers.querySelector(`[data-v="${q.iv.semis}"]`)?.classList.add('ok');
     const [first, second] = q.dir === 'down' ? [q.hi, q.lo] : [q.lo, q.hi];
     fb.className = `fb ${ok ? 'ok' : 'no'}`;
-    fb.innerHTML = `<b>${ok ? 'Σωστά!' : 'Όχι.'}</b> ${q.iv.name}, ${DIRECTION_LABEL[q.dir]}: ${greekName(first)} ${q.dir === 'harmonic' ? '+' : '→'} ${greekName(second)}.`;
+    fb.innerHTML = `<b>${ok ? 'Σωστά!' : 'Όχι.'}</b> ${q.iv.name}, ${DIRECTION_LABEL[q.dir]}: ${greekName(first)} ${q.dir === 'harmonic' ? '+' : '→'} ${greekName(second)}.${q.dir === 'up' ? ` Όπως αρχίζει το ${earTune(q.iv.semis)}.` : ''}`;
     paintScore();
 
     after.hidden = false;
     const notes = q.dir === 'harmonic' ? { chords: [{ notes: [formatNote(q.lo), formatNote(q.hi)] }] } : { melodic: true, groups: [{ notes: [formatNote(first), formatNote(second)] }] };
     after.append(staffBox(renderStaff({ ariaLabel: q.iv.name, ...notes })));
+    if (!ok) after.append(pianoPanel([chordPart([first, second])]));
     const row = h('div', { class: 'actions' });
     if (!ok) {
       const cur = q;
-      const replay = button('Άκου το σωστό', 'btn plain');
-      replay.addEventListener('click', () => void play(cur));
       // Same first note, the interval you chose: hear the difference.
       const yours = button(`Άκου ${semis === 6 ? 'το τρίτονο' : `τη ${earInterval(semis).name}`}`, 'btn plain');
       yours.addEventListener('click', () => {
@@ -236,7 +243,7 @@ export function mountEar(panel: HTMLElement) {
         const groups = cur.dir === 'harmonic' ? [[lo, lo * r]] : cur.dir === 'up' ? [[lo], [lo * r]] : [[top], [top / r]];
         void playSequence(groups, { gap: 0.85, dur: cur.dir === 'harmonic' ? 1.8 : 1.05 });
       });
-      row.append(replay, yours);
+      row.append(yours);
     }
     const next = button(ok ? 'Επόμενο' : 'Επόμενο διάστημα', 'btn wide');
     next.addEventListener('click', () => newQuestion());

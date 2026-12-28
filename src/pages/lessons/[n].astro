@@ -45,6 +45,8 @@ const { number, practice } = lesson.data;
 <script>
   // Task-list checkboxes: tappable, saved with the progress (synced across devices).
   import { playSequence, stopAudio } from '../../lib/audio';
+  import { pianoRange, renderPiano, type PianoData } from '../../lib/piano';
+  import { hz, light, player } from '../../scripts/piano-view';
   import { getProgress, onProgress, setTasks, startProgress } from '../../lib/progress';
 
   const article = document.querySelector<HTMLElement>('article[data-lesson]');
@@ -72,8 +74,27 @@ const { number, practice } = lesson.data;
     onProgress(paint);
   }
 
+  // Every staff figure can be heard, with its keys on a piano.
+  document.querySelectorAll<HTMLElement>('figure[data-play]').forEach((fig) => {
+    const data: PianoData[] = JSON.parse(fig.dataset.play!);
+    fig.appendChild(player(data, renderPiano({ range: pianoRange(data.flatMap((d) => d.show)) })));
+  });
+
+  // Came from a question: a way back to it.
+  if (new URLSearchParams(location.search).has('back')) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('theoria-session') ?? 'null');
+      if (saved?.url?.startsWith('/session/')) {
+        const a = document.createElement('a');
+        a.className = 'btn back-pill';
+        a.href = saved.url;
+        a.textContent = '‹ Πίσω στις ερωτήσεις';
+        document.body.appendChild(a);
+      }
+    } catch {}
+  }
+
   // ```cycle widgets: one page at a time, with sound and the current chord highlighted.
-  const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
   document.querySelectorAll<HTMLElement>('[data-cycle]').forEach((fig) => {
     const pages = [...fig.querySelectorAll<HTMLElement>('.cycle-page')];
     const nav = fig.querySelector<HTMLElement>('.cycle-nav')!;
@@ -83,7 +104,15 @@ const { number, practice } = lesson.data;
     const play = nav.querySelector<HTMLButtonElement>('[data-play]')!;
     let i = 0;
     let playing = false;
-    const mark = (k: number) => pages[i].querySelectorAll('.st-hl').forEach((r) => r.classList.toggle('on', r.getAttribute('data-i') === String(k)));
+    const seqs: number[][][] = pages.map((p) => JSON.parse(p.dataset.seq ?? '[]'));
+    // One keyboard for the whole cycle, so the hands visibly move on it.
+    const keys = document.createElement('div');
+    keys.innerHTML = renderPiano({ range: pianoRange(seqs.flat(2)) });
+    nav.before(keys);
+    const mark = (k: number) => {
+      pages[i].querySelectorAll('.st-hl').forEach((r) => r.classList.toggle('on', r.getAttribute('data-i') === String(k)));
+      light(keys, k < 0 ? seqs[i][0] : [], k < 0 ? [] : seqs[i][k]);
+    };
     const idle = () => {
       playing = false;
       play.textContent = '▶ Άκου';
@@ -98,6 +127,7 @@ const { number, practice } = lesson.data;
       stop();
       i = (k + pages.length) % pages.length;
       pages.forEach((p, j) => (p.hidden = j !== i));
+      mark(-1);
       pos.textContent = `${i + 1} / ${pages.length}`;
       prev.disabled = i === 0;
       next.textContent = i === pages.length - 1 ? 'Από την αρχή' : 'Επόμενες ›';
@@ -110,7 +140,7 @@ const { number, practice } = lesson.data;
       play.textContent = '■ Σταμάτα';
       play.setAttribute('aria-pressed', 'true');
       const page = i;
-      const seq: number[][] = JSON.parse(pages[page].dataset.seq ?? '[]');
+      const seq = seqs[page];
       let done = false;
       try {
         done = await playSequence(seq.map((c) => c.map(hz)), { gap: 1.4, dur: 1.3, onStep: (k) => page === i && mark(k) });
@@ -125,6 +155,13 @@ const { number, practice } = lesson.data;
     show(0);
   });
 </script>
+
+<style is:global>
+  .back-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9;text-decoration:none;box-shadow:0 8px 30px rgba(0,0,0,.25);white-space:nowrap}
+  .prose h3{scroll-margin-top:max(16px,env(safe-area-inset-top,0px))}
+  .prose .staff .pianobox{margin:12px 0 6px}
+  .prose .cycle .piano{margin-top:10px}
+</style>
 
 <style>
   header{display:flex;flex-direction:column;gap:6px;margin-bottom:4px;padding-top:2px}

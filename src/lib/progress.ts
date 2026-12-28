@@ -5,7 +5,7 @@
  */
 import { emptyDay, emptyProgress, fromLegacy, merge, sameData, sanitize, type GoalKind, type Progress } from './progress-model';
 import { dayKey, type Level } from './progress-model';
-import { applyAnswer, withLevel } from './learning';
+import { applyAnswer, withLevel, type AnswerExtra } from './learning';
 import type { SkillId } from './questions';
 
 export * from './progress-model';
@@ -112,8 +112,8 @@ export function bump(kind: GoalKind) {
 }
 
 /** Remember an answer about one item. Returns the new level when it unlocked one. */
-export function recordAnswer(id: string, ok: boolean, mixup?: string): Level | undefined {
-  const { progress, levelUp } = applyAnswer(state, id, ok, Date.now(), mixup);
+export function recordAnswer(id: string, ok: boolean, extra: AnswerExtra = {}): Level | undefined {
+  const { progress, levelUp } = applyAnswer(state, id, ok, Date.now(), extra);
   commit(progress);
   return levelUp;
 }
