@@ -1,15 +1,48 @@
 /** Σήμερα: goals, streak, drill best and the sync settings. */
 import { getProgress, getSyncStatus, hasPassphrase, lastSyncedAt, onProgress, onSyncStatus, setPassphrase, startProgress, sync, type SyncStatus } from '../lib/progress';
-import { mountGoals } from './goals';
+import { advise, allReports, dueCount } from '../lib/learning';
+import { today } from '../lib/progress';
+import { mountStreak } from './goals';
+import { h } from './ui';
 
 const $ = (id: string) => document.getElementById(id)!;
 
 startProgress();
-mountGoals($('today'), $('streak'));
+mountStreak($('streak'));
 $('date').textContent = new Intl.DateTimeFormat('el-GR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 const best = () => ($('drill-best').textContent = String(getProgress().drill.best));
 best();
 onProgress(best);
+
+/** The one button, what to practise more, and a one-line picture of what he knows. */
+function coach() {
+  const now = Date.now();
+  const p = getProgress();
+  const done = today().ses ?? 0;
+  const due = dueCount(p, now);
+  $('go-title').textContent = done ? 'Έγινε για σήμερα ✓' : '5 λεπτά σήμερα';
+  $('go-sub').textContent = due ? `10 ερωτήσεις · ${due} για επανάληψη` : '10 ερωτήσεις από όλα, στο επίπεδό σου';
+  $('go').textContent = done ? 'Άλλες 10' : 'Ξεκίνα';
+  $('go-card').classList.toggle('done', done > 0);
+
+  const tips = advise(p, now);
+  $('tips-title').hidden = $('tips').hidden = !tips.length;
+  $('tips').innerHTML = '';
+  for (const t of tips) {
+    const li = h('li');
+    const a = h('a', { class: 'list-row', href: `/session/?skill=${t.skill}` });
+    a.innerHTML = `<span class="txt"><span class="t">${t.title}</span><span class="s">${t.why}</span></span><span class="chev" aria-hidden="true">›</span>`;
+    li.appendChild(a);
+    $('tips').appendChild(li);
+  }
+
+  const reports = allReports(p, now);
+  const good = reports.filter((r) => r.verdict === 'good').length;
+  const seen = reports.filter((r) => r.answers > 0).length;
+  $('know-line').textContent = !seen ? 'Θα γεμίσει μόλις απαντήσεις μερικές ερωτήσεις' : `${good} από τα ${reports.length} θέματα τα ξέρεις καλά`;
+}
+coach();
+onProgress(coach);
 
 const MSG: Record<SyncStatus, string> = {
   local: 'Η πρόοδος μένει μόνο σε αυτή τη συσκευή.',

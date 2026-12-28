@@ -2,27 +2,26 @@
 import {
   ACC_TEXT,
   buildChord,
-  CHORD_TYPES,
   diatonicSevenths,
   formatNote,
   GREEK,
   greekName,
-  INTERVAL_REF,
   latinName,
   MAJOR_KEYS,
   majorScale,
-  note,
   ROMAN,
   SHARP_ORDER,
   FLAT_ORDER,
-  spell,
   type MajorKey,
   type Note,
 } from '../lib/music';
-import { bump, startProgress, type GoalKind } from '../lib/progress';
+import { levelOf, nextItem } from '../lib/learning';
+import { bump, getProgress, recordAnswer, startProgress, type GoalKind, type Level } from '../lib/progress';
+import { chordRootsAt, chordTypesAt, explainInterval, intervalPair, itemById } from '../lib/questions';
 import { renderStaff } from '../lib/staff';
 import { mountEar } from './ear-practice';
-import { mountGoals } from './goals';
+import { mountGoals, mountStreak } from './goals';
+import { levelUpToast, mountLevel } from './levels';
 import { button, chipRow, h, mark, pick, staffBox } from './ui';
 
 const KINDS: GoalKind[] = ['iv', 'keys', 'ch', 'ear'];
@@ -41,70 +40,50 @@ function showTab(t: GoalKind, focus = false) {
   history.replaceState(null, '', `#${t}`);
 }
 
+/** Remember an answer and celebrate a new level. */
+function remember(id: string, ok: boolean, picked?: string) {
+  const up = recordAnswer(id, ok, ok ? undefined : picked);
+  if (up) levelUpToast(itemById(id)!.skill, up);
+}
+
 /* ---------- 1. intervals ---------- */
 
-const IVS = [2, 3, 4, 5, 6, 7, 8];
-/** [quality, offset from the major/perfect size, weight] */
-const QM: [string, number, number][] = [
-  ['μικρή', -1, 3],
-  ['μεγάλη', 0, 3],
-  ['ελαττωμένη', -2, 1],
-  ['αυξημένη', 1, 1],
-];
-const QP: [string, number, number][] = [
-  ['καθαρή', 0, 4],
-  ['ελαττωμένη', -1, 1],
-  ['αυξημένη', 1, 1],
-];
-const wpick = <T extends [string, number, number]>(a: T[]): T => {
-  let r = Math.random() * a.reduce((s, x) => s + x[2], 0);
-  for (const x of a) if ((r -= x[2]) < 0) return x;
-  return a[0];
-};
-/** E♯, B♯, C♭, F♭: correct but rarely useful as a lower note. */
-const awkward = (n: Note) => (n.a === 1 && (n.l === 2 || n.l === 6)) || (n.a === -1 && (n.l === 0 || n.l === 3));
-
 interface IvQ {
+  id: string;
   lo: Note;
   hi: Note;
   n: number;
   q: string;
-  semis: number;
-  ref: number;
-  perfect: boolean;
 }
+let lastIv: string | undefined;
 
+/** The next interval at the current level, favouring what he gets wrong. */
 function genIv(): IvQ {
-  for (;;) {
-    const lo = note(Math.floor(Math.random() * 7), pick([-1, 0, 0, 0, 0, 1]), 4);
-    if (awkward(lo)) continue;
-    const n = pick(IVS);
-    const ref = INTERVAL_REF[n];
-    const q = wpick(ref.perfect ? QP : QM);
-    const hi = spell(lo, n - 1, ref.semis + q[1]);
-    if (Math.abs(hi.a) > 1) continue;
-    // E–F♭ (2η ελαττωμένη) is 0 semitones: it sounds like a unison and only confuses.
-    if (ref.semis + q[1] <= 0) continue;
-    if (awkward(hi) && Math.random() < 0.7) continue;
-    return { lo, hi, n, q: q[0], semis: ref.semis + q[1], ref: ref.semis, perfect: ref.perfect };
-  }
+  const item = nextItem(getProgress(), 'iv', Date.now(), lastIv);
+  lastIv = item.id;
+  const [num, q] = item.label.split(' ');
+  return { id: item.id, ...intervalPair(item.id.slice(3), levelOf(getProgress(), 'iv')), n: parseInt(num, 10), q };
 }
+/** Answer chips per level: no point in offering what cannot come up. */
+const IV_NUMBERS: Record<Level, number[]> = { 1: [3, 5, 8], 2: [2, 3, 4, 5, 6, 7, 8], 3: [2, 3, 4, 5, 6, 7, 8] };
+const IV_QUALITIES: Record<Level, string[]> = { 1: ['μικρή', 'μεγάλη', 'καθαρή'], 2: ['μικρή', 'μεγάλη', 'καθαρή'], 3: ['μικρή', 'μεγάλη', 'καθαρή', 'ελαττωμένη', 'αυξημένη'] };
 
 function renderIv() {
+  const lv = levelOf(getProgress(), 'iv');
   const Q = genIv();
   const ans: { n?: number; q?: string } = {};
-  const p = $('p-iv');
+  const p = $('b-iv');
   p.innerHTML = `<p class="q">Ποιο διάστημα είναι αυτό;<small>${greekName(Q.lo)} → ${greekName(Q.hi)}</small></p>`;
   p.appendChild(staffBox(renderStaff({ ariaLabel: 'Διάστημα', melodic: true, groups: [{ notes: [formatNote(Q.lo), formatNote(Q.hi)] }] })));
 
   const l1 = h('div', {}, '<p class="label">Αριθμός</p>');
-  const r1 = chipRow(IVS.map((n) => ({ t: `${n}η`, v: n })), (v) => {
+  const r1 = chipRow(IV_NUMBERS[lv].map((n) => ({ t: `${n}η`, v: n })), (v) => {
     ans.n = +v;
     upd();
   });
   l1.appendChild(r1);
   const l2 = h('div', {}, '<p class="label">Είδος</p>');
-  const r2 = chipRow(['μικρή', 'μεγάλη', 'καθαρή', 'ελαττωμένη', 'αυξημένη'].map((q) => ({ t: q, v: q })), (v) => {
+  const r2 = chipRow(IV_QUALITIES[lv].map((q) => ({ t: q, v: q })), (v) => {
     ans.q = v;
     upd();
   });
@@ -129,13 +108,9 @@ function renderIv() {
     chk.hidden = true;
     nxt.hidden = false;
     nxt.focus();
-    const names = Array.from({ length: Q.n }, (_, i) => GREEK[(Q.lo.l + i) % 7]);
-    const diff = Q.semis - Q.ref;
     fb.className = `fb ${ok ? 'ok' : 'no'}`;
-    fb.innerHTML =
-      `<b>${ok ? 'Σωστά!' : 'Όχι ακόμα.'}</b> ${greekName(Q.lo)}–${greekName(Q.hi)} = <b>${Q.n}η ${Q.q}</b>.<br>` +
-      `Ονόματα: ${names.join('-')} → ${Q.n}η. Ημιτόνια: ${Q.semis}. Η ${Q.n}η ${Q.perfect ? 'καθαρή' : 'μεγάλη'} έχει ${Q.ref}, ` +
-      (diff === 0 ? 'άρα ίδιο μέγεθος.' : `άρα ${diff > 0 ? '+' : '−'}${Math.abs(diff)} → ${Q.q}.`);
+    fb.innerHTML = `<b>${ok ? 'Σωστά!' : 'Όχι ακόμα.'}</b> ${explainInterval(Q.lo, Q.hi, Q.n, Q.q)}`;
+    remember(Q.id, ok, `${ans.n}η ${ans.q}`);
     if (ok) bump('iv');
   });
 }
@@ -147,11 +122,12 @@ const QUALS = ['maj7', 'm7', '7', 'ø7'];
 let lastKey: MajorKey | undefined;
 
 function renderKeys() {
-  const k = pick(MAJOR_KEYS.filter((x) => x !== lastKey));
+  const item = nextItem(getProgress(), 'keys', Date.now(), lastKey && `keys:${lastKey.fifths}`);
+  const k = MAJOR_KEYS.find((x) => `keys:${x.fifths}` === item.id)!;
   lastKey = k;
   let sig: number | undefined;
   let sigOk = false;
-  const p = $('p-keys');
+  const p = $('b-keys');
   p.innerHTML = `<p class="q">${greekName(k.tonic)} μείζονα<small>Βήμα 1: πόσες αλλοιώσεις έχει ο οπλισμός;</small></p>`;
   const opts = [{ t: '0', v: 0 }];
   for (let i = 1; i <= 7; i++) opts.push({ t: `${i}♯`, v: i });
@@ -172,6 +148,7 @@ function renderKeys() {
   c1.addEventListener('click', () => {
     const ok = sig === k.fifths;
     sigOk = ok;
+    remember(item.id, ok);
     mark(r, k.fifths, sig);
     a1.hidden = true;
     const order = k.fifths > 0 ? SHARP_ORDER.slice(0, k.fifths).map((l) => `${GREEK[l]}♯`) : FLAT_ORDER.slice(0, -k.fifths).map((l) => `${GREEK[l]}♭`);
@@ -265,27 +242,17 @@ function renderKeys() {
 
 /* ---------- 3. all chord types from one root ---------- */
 
-const ROOTS: Note[] = [
-  [0, 0],
-  [1, 0],
-  [2, 0],
-  [3, 0],
-  [4, 0],
-  [5, 0],
-  [6, 0],
-  [6, -1],
-  [2, -1],
-  [5, -1],
-  [1, -1],
-  [3, 1],
-].map(([l, a]) => note(l, a, 4));
 const TONE = ['3η', '5η', '7η'];
 let chRoot: Note | undefined;
 let chIdx = 0;
 let chScore = 0;
+/** The chord types of this round; fixed while it runs, even if he levels up. */
+let chTypes = chordTypesAt(1);
 
 function newRoot() {
-  chRoot = pick(ROOTS.filter((r) => r !== chRoot));
+  const lv = levelOf(getProgress(), 'ch');
+  chTypes = chordTypesAt(lv);
+  chRoot = pick(chordRootsAt(lv).filter((r) => greekName(r) !== (chRoot && greekName(chRoot))));
   chIdx = 0;
   chScore = 0;
   renderCh();
@@ -293,15 +260,15 @@ function newRoot() {
 
 function renderCh() {
   const root = chRoot!;
-  const p = $('p-ch');
+  const p = $('b-ch');
   p.innerHTML = '';
-  if (chIdx >= CHORD_TYPES.length) {
-    p.innerHTML = `<p class="q">Ολοκληρώθηκε: ${greekName(root)}<small>${chScore}/${CHORD_TYPES.length} σωστές με την πρώτη.</small></p>`;
+  if (chIdx >= chTypes.length) {
+    p.innerHTML = `<p class="q">Ολοκληρώθηκε: ${greekName(root)}<small>${chScore}/${chTypes.length} σωστές με την πρώτη.</small></p>`;
     p.appendChild(
       staffBox(
         renderStaff({
           ariaLabel: `Όλα τα είδη από ${greekName(root)}`,
-          chords: CHORD_TYPES.map((t) => ({ label: latinName(root) + t.symbol, notes: buildChord(root, t).map(formatNote) })),
+          chords: chTypes.map((t) => ({ label: latinName(root) + t.symbol, notes: buildChord(root, t).map(formatNote) })),
         }),
       ),
     );
@@ -312,10 +279,10 @@ function renderCh() {
     p.appendChild(a);
     return;
   }
-  const T = CHORD_TYPES[chIdx];
+  const T = chTypes[chIdx];
   const tones = buildChord(root, T).slice(1);
   const ans: (number | undefined)[] = tones.map(() => undefined);
-  p.innerHTML = `<p class="q">${greekName(root)} ${T.name}<small>${latinName(root)}${T.symbol} · <span class="prog">${chIdx + 1} από ${CHORD_TYPES.length}</span></small></p>`;
+  p.innerHTML = `<p class="q">${greekName(root)} ${T.name}<small>${latinName(root)}${T.symbol} · <span class="prog">${chIdx + 1} από ${chTypes.length}</span></small></p>`;
   const pre = staffBox(renderStaff({ ariaLabel: 'Ρίζα', chords: [{ notes: [formatNote(root)] }] }));
   p.appendChild(pre);
   const grid = h('div', { class: 'tones' });
@@ -338,7 +305,7 @@ function renderCh() {
   const c = button('Έλεγχος');
   c.disabled = true;
   const hint = button('Δείξε τη συνταγή', 'btn ghost');
-  const n = button(chIdx === CHORD_TYPES.length - 1 ? 'Τέλος' : 'Επόμενο είδος');
+  const n = button(chIdx === chTypes.length - 1 ? 'Τέλος' : 'Επόμενο είδος');
   n.hidden = true;
   n.addEventListener('click', () => {
     chIdx++;
@@ -358,6 +325,8 @@ function renderCh() {
       if (ans[j] !== tones[j].a) ok = false;
     });
     if (ok && !hint.disabled) chScore++;
+    // Right only after seeing the recipe does not show that he knows it.
+    remember(`ch:${T.id}`, ok && !hint.disabled);
     c.hidden = true;
     hint.hidden = true;
     n.hidden = false;
@@ -365,14 +334,18 @@ function renderCh() {
     fb.className = `fb ${ok ? 'ok' : 'no'}`;
     fb.innerHTML = `<b>${ok ? 'Σωστά!' : 'Όχι ακόμα.'}</b> ${latinName(root)}${T.symbol} = <b>${[root, ...tones].map(greekName).join(' – ')}</b><br>${T.recipe} (ημιτόνια από τη ρίζα: ${T.semis.join(', ')}).`;
     pre.innerHTML = renderStaff({ ariaLabel: `${latinName(root)}${T.symbol}`, chords: [{ notes: [root, ...tones].map(formatNote) }] });
-    if (chIdx === CHORD_TYPES.length - 1) bump('ch');
+    if (chIdx === chTypes.length - 1) bump('ch');
   });
 }
 
 /* ---------- boot ---------- */
 
 startProgress();
-mountGoals($('today'), $('streak'), (k) => showTab(k));
+mountGoals($('today'), (k) => showTab(k));
+mountStreak($('streak'));
+mountLevel($('l-iv'), 'iv', renderIv);
+mountLevel($('l-keys'), 'keys', renderKeys);
+mountLevel($('l-ch'), 'ch', newRoot);
 KINDS.forEach((k, i) => {
   const tab = $(`tab-${k}`);
   tab.addEventListener('click', () => showTab(k));

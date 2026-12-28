@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Πόσο καλά τα ξέρω">
+  <header class="page-head">
+    <div>
+      <h1>Πόσο καλά τα ξέρω</h1>
+      <p class="sub" id="know-sum">&nbsp;</p>
+    </div>
+  </header>
+  <div id="skills" class="skills"></div>
+  <p class="hint">Εκτίμηση από τις απαντήσεις σου. Το ποσοστό μετράει ολόκληρο το θέμα, και τα τρία επίπεδα, και πέφτει λίγο όταν κάτι μένει καιρό χωρίς επανάληψη.</p>
+</Base>
+
+<script>
+  import '../scripts/knowledge';
+</script>
+
+<style is:global>
+  .skills{display:flex;flex-direction:column;gap:10px}
+  .skill{padding:0;gap:0}
+  .skill summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border-radius:var(--radius)}
+  .skill summary::-webkit-details-marker{display:none}
+  .skill summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .sk-top{display:flex;justify-content:space-between;gap:12px;font-size:17px}
+  .sk-top b{font-weight:650}
+  .sk-pct{font-variant-numeric:tabular-nums;font-weight:700}
+  .meter{display:block;height:8px;border-radius:4px;background:var(--card-2);overflow:hidden}
+  .meter > span{display:block;height:100%;border-radius:4px;background:var(--accent)}
+  .v-good .meter > span{background:var(--good)}
+  .v-weak .meter > span{background:var(--bad)}
+  .sk-sub{font-size:14px;color:var(--muted)}
+  .sk-sub b{font-weight:600;color:var(--ink)}
+  .v-good .sk-sub b{color:var(--good)}
+  .v-weak .sk-sub b{color:var(--bad)}
+  .sk-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+  .kg p{margin:0 0 4px;font:600 13px var(--body);color:var(--muted)}
+  .kg.weak p{color:var(--bad)}
+  .kg.known p{color:var(--good)}
+  .kg ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .kg li{background:var(--card-2);border-radius:8px;padding:4px 10px;font-size:14px}
+  .kg li span{color:var(--muted)}
+  .kg.unseen li{color:var(--muted)}
+  .sk-body .btn{text-decoration:none;align-self:flex-start;min-height:44px}
+</style>

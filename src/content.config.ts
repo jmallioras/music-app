@@ -8,6 +8,8 @@ const lessons = defineCollection({
     number: z.number().int().positive(),
     title: z.string(),
     date: z.coerce.date(),
+    /** What «Εξάσκησε αυτό» asks: skills or items of src/lib/questions.ts. */
+    practice: z.array(z.string()).optional(),
   }),
 });
 

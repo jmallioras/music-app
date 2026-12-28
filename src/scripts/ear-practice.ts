@@ -2,8 +2,11 @@
 import { playSequence, unlockAudio } from '../lib/audio';
 import { DIRECTION_LABEL, EAR_INTERVALS, earInterval, frequency, makeQuestion, playOrder, type Direction, type EarQuestion } from '../lib/ear';
 import { formatNote, greekName } from '../lib/music';
-import { bump } from '../lib/progress';
+import { levelOf, nextItem } from '../lib/learning';
+import { bump, getProgress, recordAnswer } from '../lib/progress';
+import { EAR_DIRS, earSemisAt } from '../lib/questions';
 import { renderStaff } from '../lib/staff';
+import { levelUpToast, mountLevel } from './levels';
 import { button, h, staffBox } from './ui';
 
 type Mode = 'up' | 'down' | 'mixed' | 'harmonic';
@@ -22,6 +25,8 @@ const PRESETS: { t: string; semis: number[] }[] = [
 const KEY = 'theoria-ear-settings';
 
 interface Settings {
+  /** His own choice of intervals instead of a level. */
+  own: boolean;
   mode: Mode;
   semis: number[];
 }
@@ -29,9 +34,9 @@ function loadSettings(): Settings {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     const semis = (s?.semis ?? []).filter((n: unknown) => EAR_INTERVALS.some((i) => i.semis === n));
-    if (semis.length && MODES.some((m) => m.v === s.mode)) return { mode: s.mode, semis };
+    if (semis.length && MODES.some((m) => m.v === s.mode)) return { own: s.own === true, mode: s.mode, semis };
   } catch {}
-  return { mode: 'up', semis: PRESETS[0].semis };
+  return { own: false, mode: 'up', semis: PRESETS[0].semis };
 }
 const saveSettings = () => {
   try {
@@ -45,6 +50,9 @@ let answered = false;
 let right = 0;
 let total = 0;
 let autoNext: ReturnType<typeof setTimeout> | undefined;
+
+const semisNow = () => (settings.own ? settings.semis : earSemisAt(levelOf(getProgress(), 'ear')));
+const dirsNow = () => (settings.own ? DIRS[settings.mode] : EAR_DIRS[levelOf(getProgress(), 'ear')]);
 
 const freqs = (x: EarQuestion) => playOrder(x).map((g) => g.map(frequency));
 const play = (x: EarQuestion) => playSequence(freqs(x), { gap: 0.85, dur: x.dir === 'harmonic' ? 1.8 : 1.05 });
@@ -60,6 +68,22 @@ function answerLabel(semis: number) {
 export function mountEar(panel: HTMLElement) {
   panel.innerHTML = '';
   panel.classList.add('ear');
+
+  // --- levels, or his own choice
+  const levels = h('div');
+  const ownBtn = button('', 'link-btn own');
+  const ownBox = h('div', { class: 'after' });
+  ownBtn.addEventListener('click', () => {
+    settings.own = !settings.own;
+    saveSettings();
+    paintOwn();
+    newQuestion(true);
+  });
+  const paintOwn = () => {
+    levels.hidden = settings.own;
+    ownBox.hidden = !settings.own;
+    ownBtn.textContent = settings.own ? '‹ Πίσω στα επίπεδα' : 'Διάλεξε εσύ διαστήματα ›';
+  };
 
   // --- settings
   const modeSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Κατεύθυνση' });
@@ -126,7 +150,8 @@ export function mountEar(panel: HTMLElement) {
   const after = h('div', { class: 'after' });
   after.hidden = true;
 
-  panel.append(modeSeg, setBox, player, answers, fb, after);
+  ownBox.append(modeSeg, setBox);
+  panel.append(levels, ownBox, player, answers, fb, after, ownBtn);
 
   function paintScore() {
     score.textContent = total ? `${right}/${total} σωστά σε αυτή τη συνεδρία` : '';
@@ -134,7 +159,7 @@ export function mountEar(panel: HTMLElement) {
 
   function paintAnswers() {
     answers.innerHTML = '';
-    for (const s of settings.semis) {
+    for (const s of semisNow()) {
       const b = h('button', { type: 'button', class: 'ans', 'data-v': String(s) }, answerLabel(s));
       b.addEventListener('click', () => answer(s, b));
       answers.appendChild(b);
@@ -144,7 +169,9 @@ export function mountEar(panel: HTMLElement) {
 
   function newQuestion(silent = false) {
     clearTimeout(autoNext);
-    q = makeQuestion(settings.semis, DIRS[settings.mode], Math.random, q);
+    // By level the next interval is the one that needs it most; his own set stays random.
+    const allowed = settings.own ? settings.semis : [+nextItem(getProgress(), 'ear', Date.now(), q && `ear:${q.iv.semis}`).id.slice(4)];
+    q = makeQuestion(allowed, dirsNow(), Math.random, q);
     answered = false;
     fb.className = 'fb';
     fb.innerHTML = '';
@@ -182,6 +209,8 @@ export function mountEar(panel: HTMLElement) {
       right++;
       bump('ear');
     }
+    const up = recordAnswer(`ear:${q.iv.semis}`, ok, ok ? undefined : semis === 6 ? 'τρίτονο' : earInterval(semis).name);
+    if (up) levelUpToast('ear', up);
     answers.classList.add('locked');
     btn.classList.add(ok ? 'ok' : 'no');
     answers.querySelector(`[data-v="${q.iv.semis}"]`)?.classList.add('ok');
@@ -222,6 +251,8 @@ export function mountEar(panel: HTMLElement) {
     else void listen();
   });
 
+  mountLevel(levels, 'ear', () => newQuestion(true));
+  paintOwn();
   paintPicks();
   paintScore();
   newQuestion(true);

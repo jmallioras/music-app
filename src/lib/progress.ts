@@ -4,7 +4,9 @@
  * One request syncs both ways: the server merges and returns the result.
  */
 import { emptyDay, emptyProgress, fromLegacy, merge, sameData, sanitize, type GoalKind, type Progress } from './progress-model';
-import { dayKey } from './progress-model';
+import { dayKey, type Level } from './progress-model';
+import { applyAnswer, withLevel } from './learning';
+import type { SkillId } from './questions';
 
 export * from './progress-model';
 
@@ -106,6 +108,24 @@ export const today = () => state.days[dayKey()] ?? emptyDay();
 export function bump(kind: GoalKind) {
   const d = { ...today() };
   d[kind]++;
+  commit({ ...state, days: { ...state.days, [dayKey()]: d }, updatedAt: Date.now() });
+}
+
+/** Remember an answer about one item. Returns the new level when it unlocked one. */
+export function recordAnswer(id: string, ok: boolean, mixup?: string): Level | undefined {
+  const { progress, levelUp } = applyAnswer(state, id, ok, Date.now(), mixup);
+  commit(progress);
+  return levelUp;
+}
+
+export function setLevel(skill: SkillId, lv: Level) {
+  commit(withLevel(state, skill, lv, Date.now()));
+}
+
+/** A finished "5 λεπτά" session: completes the day. */
+export function finishSession() {
+  const d = { ...today() };
+  d.ses = (d.ses ?? 0) + 1;
   commit({ ...state, days: { ...state.days, [dayKey()]: d }, updatedAt: Date.now() });
 }
 

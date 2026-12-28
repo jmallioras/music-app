@@ -71,6 +71,15 @@
 .streak b{font-family:var(--display);font-size:30px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
 .streak b.on{color:var(--warn)}
 
+/* ---------- levels ---------- */
+.lv{display:flex;flex-direction:column;gap:8px}
+.lv-info{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px}
+.lv-dots{display:flex;gap:3px;flex:none}
+.lv-dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.lv-dots .y{background:var(--good)}
+.lv-dots .n{background:var(--bad)}
+.toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:20;background:var(--good-soft);color:var(--ink);border-radius:14px;padding:12px 18px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.18);width:max-content;max-width:calc(100vw - 32px);text-align:center}
+
 /* ---------- grouped list rows ---------- */
 .list{list-style:none;margin:0;padding:0;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
 .list > li + li .list-row{border-top:.5px solid var(--line)}

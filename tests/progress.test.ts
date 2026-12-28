@@ -12,6 +12,8 @@ describe('merge', () => {
       days: { '2026-12-01': { iv: 7, keys: 2, ch: 1, ear: 0 }, '2026-12-02': { iv: 1, keys: 0, ch: 0, ear: 0 } },
       drill: { best: 12 },
       tasks: {},
+      items: {},
+      skills: {},
       updatedAt: 8,
     });
   });
@@ -50,7 +52,7 @@ describe('sanitize', () => {
         updatedAt: 1,
         extra: true,
       }),
-    ).toEqual({ days: { '2026-12-01': { iv: 3, keys: 0, ch: 0, ear: 0 } }, drill: { best: 0 }, tasks: { '7': { done: [0, 2], at: 9 } }, updatedAt: 1 });
+    ).toEqual({ days: { '2026-12-01': { iv: 3, keys: 0, ch: 0, ear: 0 } }, drill: { best: 0 }, tasks: { '7': { done: [0, 2], at: 9 } }, items: {}, skills: {}, updatedAt: 1 });
     expect(sanitize(null)).toEqual(emptyProgress());
     expect(sanitize('x')).toEqual(emptyProgress());
   });

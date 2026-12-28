@@ -12,7 +12,7 @@ function ring(value: number, goal: number) {
 }
 
 /** Renders the rings into `el`; each ring links to (or opens) its exercise. */
-export function mountGoals(el: HTMLElement, streakEl: HTMLElement | null, onGoal?: (k: GoalKind) => void) {
+export function mountGoals(el: HTMLElement, onGoal?: (k: GoalKind) => void) {
   const render = () => {
     const d = today();
     el.innerHTML = '';
@@ -27,14 +27,19 @@ export function mountGoals(el: HTMLElement, streakEl: HTMLElement | null, onGoal
       if (onGoal) b.addEventListener('click', () => onGoal(k));
       el.appendChild(b);
     }
-    if (streakEl) {
-      const n = streak(getProgress());
-      streakEl.textContent = String(n);
-      streakEl.classList.toggle('on', n > 0);
-    }
   };
   render();
   onProgress(render);
   // The date can change while the page stays open.
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && render());
+}
+
+export function mountStreak(el: HTMLElement) {
+  const render = () => {
+    const n = streak(getProgress());
+    el.textContent = String(n);
+    el.classList.toggle('on', n > 0);
+  };
+  render();
+  onProgress(render);
 }

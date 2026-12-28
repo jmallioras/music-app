@@ -348,3 +348,25 @@ export function guideToneCycle(tonics: Note[] = CYCLE_TONICS): CycleKey[] {
     return { tonic, chords: chords as CycleKey['chords'] };
   });
 }
+
+/* ---------- functions, minor scales, blues (Μαθήματα 3, 4, 6, 7, 9) ---------- */
+
+export type HarmonicFunction = 'τονική' | 'υποδεσπόζουσα' | 'δεσπόζουσα';
+
+/** Without the scale's 4th → tonic; with the 4th only → subdominant; with the 4th and the 7th → dominant. */
+export function harmonicFunction(tonic: Note, chord: DiatonicChord): HarmonicFunction {
+  const scale = majorScale(tonic);
+  const has = (n: Note) => chord.notes.some((x) => samePitchClassName(x, n));
+  if (!has(scale[3])) return 'τονική';
+  return has(scale[6]) ? 'δεσπόζουσα' : 'υποδεσπόζουσα';
+}
+
+const MINOR_STEPS = [0, 2, 3, 5, 7, 8, 10, 12];
+/** Natural minor from `tonic` up to its octave (8 notes). */
+export const naturalMinor = (tonic: Note): Note[] => MINOR_STEPS.map((s, i) => spell(tonic, i, s));
+/** The relative minor's tonic: the 6th degree of the major scale. */
+export const relativeMinor = (tonic: Note): Note => majorScale(tonic)[5];
+/** The raised 7th of a minor key: a semitone under the tonic. */
+export const minorLeadingTone = (tonic: Note): Note => spell(tonic, 6, 11);
+/** The blue note of a minor blues scale (5η ελαττωμένη). */
+export const blueNote = (tonic: Note): Note => spell(tonic, 4, 6);

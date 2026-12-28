@@ -7,7 +7,7 @@ import Base from '../layouts/Base.astro';
       <h1>Ασκήσεις</h1>
       <p class="sub">Λίγα λεπτά κάθε μέρα.</p>
     </div>
-    <div class="streak" title="Μέρες στη σειρά με διαστήματα, τονικότητες και συγχορδίες"><b id="streak">0</b>μέρες στη σειρά</div>
+    <div class="streak" title="Μέρες στη σειρά με εξάσκηση"><b id="streak">0</b>μέρες στη σειρά</div>
   </header>
 
   <div class="today" id="today" aria-label="Στόχοι ημέρας"></div>
@@ -19,9 +19,9 @@ import Base from '../layouts/Base.astro';
     <button type="button" role="tab" id="tab-ear" aria-controls="p-ear" aria-selected="false">Ακοή</button>
   </div>
 
-  <section class="card" id="p-iv" role="tabpanel" aria-labelledby="tab-iv"></section>
-  <section class="card" id="p-keys" role="tabpanel" aria-labelledby="tab-keys" hidden></section>
-  <section class="card" id="p-ch" role="tabpanel" aria-labelledby="tab-ch" hidden></section>
+  <section class="card" id="p-iv" role="tabpanel" aria-labelledby="tab-iv"><div id="l-iv"></div><div class="card-inner" id="b-iv"></div></section>
+  <section class="card" id="p-keys" role="tabpanel" aria-labelledby="tab-keys" hidden><div id="l-keys"></div><div class="card-inner" id="b-keys"></div></section>
+  <section class="card" id="p-ch" role="tabpanel" aria-labelledby="tab-ch" hidden><div id="l-ch"></div><div class="card-inner" id="b-ch"></div></section>
   <section class="card" id="p-ear" role="tabpanel" aria-labelledby="tab-ear" hidden></section>
 
   <noscript><p class="hint">Οι ασκήσεις χρειάζονται JavaScript.</p></noscript>
@@ -34,6 +34,7 @@ import Base from '../layouts/Base.astro';
 <style is:global>
   .page-seg > button{padding:8px 6px;font-size:13.5px}
   .card-inner{display:flex;flex-direction:column;gap:14px}
+  .card-inner[hidden]{display:none}
   .deg{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px 10px;align-items:center;padding:8px 0}
   .deg + .deg{border-top:.5px solid var(--line)}
   .deg .dn{font-family:var(--display);font-weight:700;font-size:16px}
@@ -60,6 +61,7 @@ import Base from '../layouts/Base.astro';
   .ear .ear-set .row{margin-bottom:8px}
   .ear .ear-set .chip{background:var(--card)}
   .ear .ear-set .chip.sel{background:var(--accent)}
+  .ear .own{border:0;background:none;color:var(--accent);font:500 14px var(--body);min-height:44px;padding:0;cursor:pointer;align-self:center}
   .ear .chip.small{min-height:32px;font-size:13px}
   .ear .player{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0 2px}
   .ear .play{width:88px;height:88px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 35%,transparent);transition:transform .12s}

@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="5 λεπτά">
+  <header class="ses-head">
+    <h1 id="ses-title">5 λεπτά σήμερα</h1>
+    <span id="ses-count" class="ses-count"></span>
+    <a href="/" class="ses-close" aria-label="Κλείσιμο">✕</a>
+  </header>
+  <div class="ses-bar" id="ses-bar" role="progressbar" aria-label="Πρόοδος" aria-valuemin="0"><span></span></div>
+  <section class="card" id="ses-card"></section>
+  <noscript><p class="hint">Οι ασκήσεις χρειάζονται JavaScript.</p></noscript>
+</Base>
+
+<script>
+  import '../scripts/session';
+</script>
+
+<style is:global>
+  .ses-head{display:flex;align-items:center;gap:12px;padding-top:6px}
+  .ses-head h1{font:800 24px/1.1 var(--display);letter-spacing:-.02em;margin:0;flex:1;min-width:0}
+  .ses-count{color:var(--muted);font:600 15px var(--body);font-variant-numeric:tabular-nums}
+  .ses-close{width:44px;height:44px;margin:-6px -8px -6px 0;display:grid;place-items:center;color:var(--muted);text-decoration:none;font-size:18px;border-radius:50%}
+  .ses-bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+  .ses-bar span{display:block;height:100%;width:0;border-radius:3px;background:var(--accent);transition:width .3s}
+  .nb{white-space:nowrap}
+  #ses-card .actions .btn{scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+  .ses-skill{text-transform:none;letter-spacing:0;font-size:14px;margin:0;color:var(--accent)}
+  .opts{display:grid;gap:8px}
+  .opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .opt{border:0;background:var(--card-2);color:var(--ink);border-radius:14px;min-height:54px;padding:10px 14px;font:600 16px/1.3 var(--body);cursor:pointer;transition:transform .1s,background-color .15s}
+  .opt:active:not(:disabled){transform:scale(.97)}
+  .opt:disabled{cursor:default}
+  .opt:disabled:not(.ok):not(.no){opacity:.45}
+  .opt.ok{background:var(--good);color:#fff}
+  .opt.no{background:var(--bad);color:#fff}
+  .opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .ses-player{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .ses-player .link-btn{border:0;background:none;color:var(--muted);font:500 14px var(--body);min-height:44px;padding:0;cursor:pointer}
+  .rhythm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .beat{display:flex;flex-direction:column;gap:4px;align-items:center}
+  .cells{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:44px;background:var(--card-2);border-radius:8px;overflow:hidden}
+  .cells .hit,.key.hit{background:var(--accent)}
+  .cells .hit{border-left:2px solid var(--card)}
+  .cells .hold,.key.hold{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+  .beat .num{font:600 13px var(--body);color:var(--muted)}
+  .key{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--card-2);vertical-align:-2px;margin-left:8px}
+  .key:first-child{margin-left:0}
+  .ses-score{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 0 4px}
+  .ses-score b{font:800 52px/1 var(--display);font-variant-numeric:tabular-nums}
+  .ses-score span{color:var(--muted);font-size:17px;font-weight:600}
+  #ses-card p.fb{margin:0}
+  .ses-wrong{list-style:none;margin:0;padding:0}
+  .ses-wrong li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;font-weight:600}
+  .ses-wrong li + li{border-top:.5px solid var(--line)}
+  .ses-wrong small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+  .ses-wrong em{font:500 13px var(--body);color:var(--good);flex:none}
+  .actions a.btn{text-decoration:none}
+  .know{margin:0 -16px -16px;border-top:.5px solid var(--line);border-radius:0 0 var(--radius) var(--radius);justify-content:space-between}
+</style>

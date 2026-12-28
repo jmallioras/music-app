@@ -11,12 +11,28 @@ const latest = lessons.at(-1);
       <p class="eyebrow" id="date">&nbsp;</p>
       <h1>Σήμερα</h1>
     </div>
-    <div class="streak" title="Μέρες στη σειρά με διαστήματα, τονικότητες και συγχορδίες"><b id="streak">0</b>μέρες στη σειρά</div>
+    <div class="streak" title="Μέρες στη σειρά με εξάσκηση"><b id="streak">0</b>μέρες στη σειρά</div>
   </header>
 
-  <div class="today" id="today" aria-label="Στόχοι ημέρας"></div>
+  <section class="card go-card" id="go-card">
+    <div>
+      <p class="q" id="go-title">5 λεπτά σήμερα</p>
+      <p class="go-sub" id="go-sub">10 ερωτήσεις από όλα, στο επίπεδό σου</p>
+    </div>
+    <a class="btn" id="go" href="/session/">Ξεκίνα</a>
+  </section>
+
+  <p class="section-title" id="tips-title" hidden>Θέλει περισσότερη εξάσκηση</p>
+  <ul class="list tips" id="tips" hidden></ul>
 
   <ul class="list">
+    <li>
+      <a class="list-row" href="/progress/">
+        <span class="ico" style="--c:var(--accent)" aria-hidden="true">%</span>
+        <span class="txt"><span class="t">Πόσο καλά τα ξέρω</span><span class="s" id="know-line">&nbsp;</span></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </a>
+    </li>
     <li>
       <a class="list-row" href="/practice/#ear">
         <span class="ico" style="--c:var(--accent)" aria-hidden="true">♪</span>
@@ -68,7 +84,13 @@ const latest = lessons.at(-1);
   import '../scripts/home';
 </script>
 
-<style>
+<style is:global>
+  .go-card{background:var(--accent);color:var(--on-accent);flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:20px 18px}
+  .go-card .q{font-size:23px}
+  .go-sub{margin:4px 0 0;font-size:14px;line-height:1.4;opacity:.9}
+  .go-card .btn{background:var(--on-accent);color:var(--accent);text-decoration:none;flex:none}
+  .go-card.done{background:var(--card);color:var(--ink)}
+  .go-card.done .btn{background:var(--accent-soft);color:var(--accent)}
   .ico{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);font:800 17px var(--display)}
   .ico.music{font:24px var(--music)}
   .txt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}

@@ -1,6 +1,7 @@
 /** Δρόμος Πενταγράμμου: name the note as fast as you can. Port of legacy/dromos-pentagrammou. */
 import { formatNote, GREEK, LATIN, note, type Note } from '../lib/music';
-import { getProgress, onProgress, recordDrill, startProgress } from '../lib/progress';
+import { getProgress, onProgress, recordAnswer, recordDrill, startProgress } from '../lib/progress';
+import { noteItemId } from '../lib/questions';
 import { renderStaff, type Clef, type Color } from '../lib/staff';
 
 type Mode = Clef | 'mixed';
@@ -49,6 +50,7 @@ function answer(l: number) {
   locked = true;
   const elapsed = performance.now() - shownAt;
   const btn = document.querySelector(`.ans[data-l="${l}"]`);
+  recordAnswer(noteItemId(current.clef, current.n), l === current.n.l);
   const name = `${GREEK[current.n.l]}${current.n.o}`;
   if (l === current.n.l) {
     score++;

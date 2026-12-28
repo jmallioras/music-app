@@ -76,7 +76,7 @@ describe('progress function', () => {
 
   it('sanitises what it stores', async () => {
     await call('PUT', { days: { hack: { iv: 1 }, '2026-12-02': { iv: -5, keys: 'x' } }, evil: 1 }, 'correct horse');
-    expect(mem.get('john')!.data).toEqual({ days: { '2026-12-02': day(0, 0, 0) }, drill: { best: 0 }, tasks: {}, updatedAt: 0 });
+    expect(mem.get('john')!.data).toEqual({ days: { '2026-12-02': day(0, 0, 0) }, drill: { best: 0 }, tasks: {}, items: {}, skills: {}, updatedAt: 0 });
   });
 
   it('accepts a Greek passphrase', async () => {
