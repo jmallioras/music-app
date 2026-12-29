@@ -370,3 +370,70 @@ export const relativeMinor = (tonic: Note): Note => majorScale(tonic)[5];
 export const minorLeadingTone = (tonic: Note): Note => spell(tonic, 6, 11);
 /** The blue note of a minor blues scale (5η ελαττωμένη). */
 export const blueNote = (tonic: Note): Note => spell(tonic, 4, 6);
+
+/* ---------- jazz harmony (src/content/minis) ---------- */
+
+/** The seven modes, by the degree of the major scale they start on. */
+export const MODES = ['ιώνιος', 'δώριος', 'φρύγιος', 'λύδιος', 'μιξολύδιος', 'αιόλιος', 'λόκριος'] as const;
+/** The major scale of `tonic` from its degree `i` (0–6) up to the octave: 8 notes. */
+export function modeOf(tonic: Note, i: number): Note[] {
+  const s = majorScale(tonic).slice(0, 7);
+  return [...s.slice(i), ...s.slice(0, i + 1).map((n) => ({ ...n, o: n.o + 1 }))];
+}
+
+const MELODIC_MINOR_STEPS = [0, 2, 3, 5, 7, 9, 11, 12];
+/** Melodic minor, ascending form both ways, as jazz uses it. */
+export const melodicMinor = (tonic: Note): Note[] => MELODIC_MINOR_STEPS.map((s, i) => spell(tonic, i, s));
+/** Natural minor with the leading tone. */
+export const harmonicMinor = (tonic: Note): Note[] => naturalMinor(tonic).map((n, i) => (i === 6 ? minorLeadingTone(tonic) : n));
+
+/** Tensions above a root: letters up, semitones up. */
+export const TENSIONS = {
+  '♭9': [8, 13],
+  '9': [8, 14],
+  '♯9': [8, 15],
+  '11': [10, 17],
+  '♯11': [10, 18],
+  '♭13': [12, 20],
+  '13': [12, 21],
+} as const;
+export type Tension = keyof typeof TENSIONS;
+export const tension = (root: Note, t: Tension): Note => spell(root, TENSIONS[t][0], TENSIONS[t][1]);
+
+/** Rootless left-hand voicings. A starts on the 3rd, B on the 7th; a dominant takes 13 for 5. */
+export function rootless(root: Note, type: 'm7' | 'dom7' | 'maj7', form: 'A' | 'B'): Note[] {
+  const [, third, fifth, seventh] = buildChord(root, type);
+  const colour = type === 'dom7' ? spell(root, 5, 9) : fifth;
+  const up = (n: Note): Note => ({ ...n, o: n.o + 1 });
+  const nine = tension(root, '9');
+  return form === 'A' ? [third, colour, seventh, nine] : [seventh, nine, up(third), up(colour)];
+}
+
+/** Roots as jazz charts write them, one per pitch class. */
+const CHART_ROOTS: [number, number][] = [[0, 0], [1, -1], [1, 0], [2, -1], [2, 0], [3, 0], [4, -1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]];
+/** The dominant a tritone away: a semitone above where the original resolves. */
+export function tritoneSub(root: Note): Note {
+  const s = semitones(root) + 6;
+  const [l, a] = CHART_ROOTS[mod(s, 12)];
+  return note(l, a, Math.floor(s / 12));
+}
+
+/** The dominant seventh that leads to `target`: a fifth above it. */
+export const dominantOf = (target: Note): Note[] => buildChord(spell(target, 4, 7), 'dom7');
+
+export interface BluesBar {
+  chords: { root: Note; type: string; symbol: string }[];
+}
+/** The standard twelve-bar jazz blues. */
+export function jazzBlues(tonic: Note): BluesBar[] {
+  const at = (k: number, semis: number, type: string) => {
+    const root = spell(tonic, k, semis);
+    return { root, type, symbol: chordSymbol(root, type) };
+  };
+  const I = at(0, 0, 'dom7');
+  const IV = at(3, 5, 'dom7');
+  const V = at(4, 7, 'dom7');
+  const VI = at(5, 9, 'dom7');
+  const ii = at(1, 2, 'm7');
+  return [[I], [IV], [I], [at(4, 7, 'm7'), I], [IV], [IV], [I], [VI], [ii], [V], [I, VI], [ii, V]].map((chords) => ({ chords }));
+}

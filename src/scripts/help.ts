@@ -40,7 +40,7 @@ export const stepsHtml = (steps: string[]) => (steps.length > 1 ? `<ol class="st
 export function lessonLink(itemId: string, back = false): HTMLElement | undefined {
   const ref = taughtIn(itemId);
   if (!ref) return undefined;
-  const a = h('a', { class: 'lesson-link', href: `/lessons/${ref.n}/${back ? '?back=1' : ''}#${encodeURIComponent(ref.id)}` });
-  a.textContent = `Δες το στο μάθημα ${ref.n} ›`;
+  const a = h('a', { class: 'lesson-link', href: `${ref.href}${back ? '?back=1' : ''}#${encodeURIComponent(ref.id)}` });
+  a.textContent = `Δες το ${ref.label} ›`;
   return a;
 }

@@ -13,4 +13,15 @@ const lessons = defineCollection({
   }),
 });
 
-export const collections = { lessons };
+/** Short lessons for the topics of the jazz path that the lessons have not reached (src/lib/path.ts). */
+const minis = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/minis' }),
+  schema: z.object({
+    order: z.number().int().positive(),
+    title: z.string(),
+    /** Its topic in src/lib/jazz-questions.ts. */
+    skill: z.string(),
+  }),
+});
+
+export const collections = { lessons, minis };

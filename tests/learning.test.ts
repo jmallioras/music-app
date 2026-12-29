@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advise, applyAnswer, chooseItems, dueCount, knowledge, levelOf, nextItem, nextStat, skillReport, withLevel } from '../src/lib/learning';
+import { advise, applyAnswer, chooseItems, dueCount, knowledge, isOpen, levelOf, nextItem, nextStat, skillReport, withLevel } from '../src/lib/learning';
 import { dayComplete, emptyProgress, merge, sameData, sanitize, type Progress } from '../src/lib/progress-model';
 import { itemById, ITEMS, itemsMatching, itemsOf } from '../src/lib/questions';
 
@@ -116,7 +116,7 @@ describe('how well he knows it', () => {
     for (let d = 0; d < 60; d++) for (const i of chooseItems(p, T0 + d * DAY, 10, { rand })) p = applyAnswer(p, i.id, true, T0 + d * DAY).progress;
     const levels = ['iv', 'keys', 'gt', 'ear'].map((s) => levelOf(p, s as 'iv'));
     expect(levels).toEqual([3, 3, 3, 3]);
-    expect(Object.keys(p.items).length).toBeGreaterThan(ITEMS.length * 0.9);
+    expect(Object.keys(p.items).length).toBeGreaterThan(ITEMS.filter((i) => isOpen(p, i.skill)).length * 0.9);
   });
 });
 

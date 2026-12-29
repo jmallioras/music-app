@@ -39,7 +39,7 @@ const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.p
     <main class="wrap"><slot /></main>
     <nav class="tabbar" aria-label="Κύρια πλοήγηση">
       {tabs.map((t) => (
-        <a href={t.href} aria-current={path === t.href || (t.href === '/' && ['/session/', '/progress/'].includes(path)) || (t.href !== '/' && path.startsWith(t.href)) ? 'page' : undefined}>
+        <a href={t.href} aria-current={path === t.href || (t.href === '/' && ['/session/', '/progress/'].includes(path)) || (t.href === '/lessons/' && (path === '/map/' || path.startsWith('/mini/'))) || (t.href !== '/' && path.startsWith(t.href)) ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true" set:html={t.icon} />
           <span>{t.label}</span>
         </a>

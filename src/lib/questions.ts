@@ -29,20 +29,24 @@ import {
   SHARP_ORDER,
   spell,
   type IntervalQuality,
-  type MajorKey,
   type Note,
 } from './music';
+import { JAZZ_ITEMS, JAZZ_MAKERS, JAZZ_SKILLS, MINI_OF } from './jazz-questions';
 import { chordPart, chordParts, linePart, type PianoPart } from './piano';
+import { awkward, keyFor, majorName, minorName, names, pc, pick, plain, PRESS_SHARE, shuffle, withWrong, type Item, type Question, type Rand, type SkillId } from './question-kit';
 import type { Level } from './progress-model';
 import type { Clef, StaffSpec } from './staff';
 
-export type SkillId = 'iv' | 'note' | 'keys' | 'ch' | 'deg' | 'fn' | 'gt' | 'sc' | 'rh' | 'ear';
+export { shuffle } from './question-kit';
+export type { Item, Option, Question, SkillId } from './question-kit';
 
 export interface Skill {
   id: SkillId;
   name: string;
   /** What each level covers. */
   levels: [string, string, string];
+  /** Taught by a mini lesson (src/content/minis/<slug>.md), asked only once he has opened it. */
+  mini?: string;
 }
 
 export const LEVEL_NAME: Record<Level, string> = { 1: 'Εύκολο', 2: 'Μέτριο', 3: 'Δύσκολο' };
@@ -58,80 +62,10 @@ export const SKILLS: Skill[] = [
   { id: 'rh', name: 'Swing και ρυθμός', levels: ['Τέταρτα, swing όγδοα, τρίηχα', 'Και αντιχρονισμός, συγκοπή', 'Και πού λείπει το χτύπημα'] },
   { id: 'note', name: 'Ανάγνωση φθόγγων', levels: ['Μέσα στο πεντάγραμμο, κλειδί Σολ και Φα', 'Και με 1 βοηθητική γραμμή', 'Και με 2 βοηθητικές γραμμές'] },
   { id: 'ear', name: 'Ακοή', levels: ['3η μεγάλη, 5η, 8η, ανιόντα', 'Και 2η μεγάλη, 3η μικρή, 4η, 6η μεγάλη, και κατιόντα', 'Όλα τα διαστήματα, και αρμονικά'] },
+  ...JAZZ_SKILLS,
 ];
 export const SKILL_IDS = SKILLS.map((s) => s.id);
 export const skillById = (id: SkillId) => SKILLS.find((s) => s.id === id)!;
-
-export interface Item {
-  id: string;
-  skill: SkillId;
-  /** The level at which it first appears. */
-  level: Level;
-  /** Name in the progress page. */
-  label: string;
-}
-
-export interface Option {
-  v: string;
-  /** Plain text shown on the button. */
-  t: string;
-}
-
-export interface Question {
-  item: Item;
-  prompt: string;
-  sub?: string;
-  staff?: StaffSpec;
-  /** Four beats, three triplet slots each: ● attack, ─ held, · silent. */
-  rhythm?: string[];
-  /** Groups of frequencies to play, for listening questions. */
-  sound?: number[][];
-  harmonic?: boolean;
-  options: Option[];
-  answer: string;
-  explain: string;
-  /** How to think about it, without the answer. */
-  hint: string;
-  /** A sound that helps, for listening questions. */
-  hintSound?: number[][];
-  /** The way to the answer, shown after a mistake; falls back to `explain`. */
-  steps?: string[];
-  /** What to see and hear on the piano afterwards. */
-  piano?: PianoPart[];
-  /** Answered on the keyboard instead of by options: pitch classes to press. */
-  press?: { pcs: number[]; from: Note; fixed?: Note };
-  /** Shown with the explanation. */
-  after?: StaffSpec;
-  /** True when a wrong option names another concept, worth remembering as a mix-up. */
-  concept?: boolean;
-}
-
-type Rand = () => number;
-
-/* ---------- small helpers ---------- */
-
-const pick = <T,>(a: readonly T[], rand: Rand): T => a[Math.floor(rand() * a.length)];
-export function shuffle<T>(a: readonly T[], rand: Rand): T[] {
-  const out = [...a];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-/** The answer plus up to three different wrong options. */
-function withWrong(answer: string, wrong: string[], rand: Rand, n = 3): string[] {
-  const rest = [...new Set(wrong)].filter((w) => w !== answer);
-  return shuffle([answer, ...rest.slice(0, n)], rand);
-}
-const plain = (texts: string[]): Option[] => texts.map((t) => ({ v: t, t }));
-const minorName = (n: Note) => `${greekName(n)} ελάσσονα`;
-const majorName = (n: Note) => `${greekName(n)} μείζονα`;
-const names = (ns: Note[]) => ns.map(greekName).join(' ');
-const pc = (n: Note) => ((semitones(n) % 12) + 12) % 12;
-/** How often a question that can be played on the piano is. */
-const PRESS_SHARE = 0.35;
-const awkward = (n: Note) => (n.a === 1 && (n.l === 2 || n.l === 6)) || (n.a === -1 && (n.l === 0 || n.l === 3));
 
 /* ---------- intervals ---------- */
 
@@ -350,11 +284,6 @@ function chQuestion(item: Item, lv: Level, rand: Rand): Question {
     after: staff,
   };
 }
-
-/* ---------- keys for degree-type questions ---------- */
-
-const MAX_FIFTHS: Record<Level, number> = { 1: 1, 2: 3, 3: 6 };
-const keyFor = (lv: Level, rand: Rand): MajorKey => pick(MAJOR_KEYS.filter((k) => Math.abs(k.fifths) <= MAX_FIFTHS[lv]), rand);
 
 /* ---------- diatonic sevenths ---------- */
 
@@ -862,6 +791,7 @@ export const ITEMS: Item[] = [
     }),
   ),
   ...EAR_LEVELS.flatMap(([level, ss]) => ss.map((s): Item => ({ id: `ear:${s}`, skill: 'ear', level, label: s === 6 ? 'Τρίτονο' : EAR_INTERVALS.find((i) => i.semis === s)!.name }))),
+  ...JAZZ_ITEMS,
 ];
 
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
@@ -872,9 +802,10 @@ export const itemsMatching = (tokens: string[]) =>
   ITEMS.filter((i) => tokens.some((t) => t === i.skill || t === i.id || (t === 'keys:+' && /^keys:[1-7]$/.test(i.id)) || (t === 'keys:-' && /^keys:-/.test(i.id))));
 
 export interface LessonRef {
-  n: number;
-  /** Heading id on the lesson page. */
+  href: string;
+  /** Heading id on that page. */
   id: string;
+  label: string;
 }
 /** Where each item is taught; the first match wins. Tested against the lesson headings. */
 const TAUGHT: [RegExp, number, string][] = [
@@ -899,8 +830,10 @@ const TAUGHT: [RegExp, number, string][] = [
   [/^rh:/, 8, 'τι-είναι-το-syncopation'],
 ];
 export function taughtIn(itemId: string): LessonRef | undefined {
+  const mini = MINI_OF[itemId.split(':')[0]];
+  if (mini) return { href: `/mini/${mini}/`, id: 'με-μια-ματιά', label: 'στο μικρό μάθημα' };
   const hit = TAUGHT.find(([re]) => re.test(itemId));
-  return hit && { n: hit[1], id: hit[2] };
+  return hit && { href: `/lessons/${hit[1]}/`, id: hit[2], label: `στο μάθημα ${hit[1]}` };
 }
 
 const MAKERS: Record<SkillId, (item: Item, lv: Level, rand: Rand) => Question> = {
@@ -914,6 +847,7 @@ const MAKERS: Record<SkillId, (item: Item, lv: Level, rand: Rand) => Question> =
   rh: rhQuestion,
   note: noteQuestion,
   ear: earQuestion,
+  ...JAZZ_MAKERS,
 };
 
 /** A fresh question for an item, at the difficulty of `lv` (never below the item's own level). */

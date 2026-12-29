@@ -2,6 +2,7 @@
 import { getProgress, getSyncStatus, hasPassphrase, lastSyncedAt, onProgress, onSyncStatus, setPassphrase, startProgress, sync, type SyncStatus } from '../lib/progress';
 import { advise, allReports, dueCount } from '../lib/learning';
 import { today } from '../lib/progress';
+import { nextStation } from '../lib/path';
 import { mountStreak } from './goals';
 import { h } from './ui';
 
@@ -45,6 +46,9 @@ function coach() {
     li.appendChild(a);
     $('tips').appendChild(li);
   }
+
+  const next = nextStation(p, now);
+  $('map-line').textContent = next ? `Επόμενος σταθμός: ${next.name}` : 'Όλοι οι σταθμοί έγιναν';
 
   const reports = allReports(p, now);
   const good = reports.filter((r) => r.verdict === 'good').length;

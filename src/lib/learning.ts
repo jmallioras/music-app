@@ -100,6 +100,9 @@ export const withLevel = (p: Progress, skill: SkillId, lv: Level, now: number): 
 
 /* ---------- choosing what to ask ---------- */
 
+/** Topics of the mini lessons stay out of the way until he has tried them once. */
+export const isOpen = (p: Progress, skill: SkillId): boolean => !SKILLS.find((s) => s.id === skill)?.mini || itemsOf(skill).some((i) => p.items[i.id]);
+
 export const isDue = (s: ItemStat | undefined, now: number) => !!s && s.due <= now;
 
 /** How much an item deserves the next question. */
@@ -116,7 +119,7 @@ function need(p: Progress, item: Item, now: number): number {
  * Without `focus`, everything up to the current level of each skill.
  */
 export function chooseItems(p: Progress, now: number, count: number, { focus, avoid = [], rand = Math.random }: { focus?: Item[]; avoid?: string[]; rand?: () => number } = {}): Item[] {
-  const pool = (focus ?? ITEMS.filter((i) => i.level <= levelOf(p, i.skill) || p.items[i.id])).filter((i, _, all) => !avoid.includes(i.id) || all.length <= avoid.length);
+  const pool = (focus ?? ITEMS.filter((i) => p.items[i.id] || (i.level <= levelOf(p, i.skill) && isOpen(p, i.skill)))).filter((i, _, all) => !avoid.includes(i.id) || all.length <= avoid.length);
   const skills = new Set(pool.map((i) => i.skill)).size;
   const usedItem = new Map<string, number>();
   const usedSkill = new Map<string, number>();
@@ -213,7 +216,8 @@ export function skillReport(p: Progress, skill: SkillId, now: number): SkillRepo
   };
 }
 
-export const allReports = (p: Progress, now: number) => SKILLS.map((s) => skillReport(p, s.id, now));
+/** Every topic he has met: all of the lessons', and the mini lessons he has opened. */
+export const allReports = (p: Progress, now: number) => SKILLS.filter((s) => isOpen(p, s.id)).map((s) => skillReport(p, s.id, now));
 export const dueCount = (p: Progress, now: number) => ITEMS.filter((i) => isDue(p.items[i.id], now)).length;
 
 export interface Advice {

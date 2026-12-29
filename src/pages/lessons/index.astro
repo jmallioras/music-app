@@ -11,6 +11,10 @@ const lessons = (await getLessons()).reverse();
       <p class="sub">Το ημερολόγιο θεωρίας, με το πιο πρόσφατο πρώτο.</p>
     </div>
   </header>
+  <a class="card map-card" href="/map/">
+    <span><b>Ο δρόμος για jazz</b><small>Όλη η ύλη στη σειρά, με μικρά μαθήματα για όσα δεν έχετε κάνει</small></span>
+    <span class="chev" aria-hidden="true">›</span>
+  </a>
   <ol class="list" reversed>
     {lessons.map((l) => (
       <li>
@@ -28,6 +32,10 @@ const lessons = (await getLessons()).reverse();
 </Base>
 
 <style>
+  .map-card{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;color:var(--ink)}
+  .map-card b{display:block;font:650 17px/1.3 var(--body)}
+  .map-card small{display:block;font:400 14px/1.45 var(--body);color:var(--muted);margin-top:2px}
+  .map-card:active{background:var(--card-2)}
   .list-row{align-items:flex-start;padding-top:14px;padding-bottom:14px}
   .num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:800 16px var(--display);margin-top:1px}
   .body{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}

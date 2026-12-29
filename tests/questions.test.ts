@@ -115,7 +115,7 @@ describe('help', () => {
           const where = `${item.id}: ${q.prompt} | ${q.hint} | ${q.answer}`;
           expect(q.hint.length, where).toBeGreaterThan(20);
           // These name every option, or list the notes of the staff by design.
-          if (!/^(fn|note|rh|deg|iv):/.test(item.id) && !q.prompt.startsWith('Τι είδος')) {
+          if (!/^(fn|note|rh|deg|iv):/.test(item.id) && !q.prompt.startsWith('Ποιος τρόπος') && !q.prompt.startsWith('Τι είδος')) {
             const words = ` ${q.hint.replace(/[.,:;()]/g, ' ')} `;
             expect(words.includes(` ${q.answer} `), where).toBe(false);
           }
@@ -139,11 +139,14 @@ describe('help', () => {
     }
   });
   it('points every item to an existing heading', () => {
-    const dir = new URL('../src/content/lessons/', import.meta.url);
+    const file = (href: string) => {
+      const [, kind, name] = href.split('/');
+      return new URL(kind === 'mini' ? `../src/content/minis/${name}.md` : `../src/content/lessons/${name.padStart(2, '0')}.md`, import.meta.url);
+    };
     const slug = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '').replaceAll(' ', '-');
     for (const item of ITEMS.filter((i) => i.skill !== 'note')) {
       const ref = taughtIn(item.id)!;
-      const md = readFileSync(new URL(`${String(ref.n).padStart(2, '0')}.md`, dir), 'utf8');
+      const md = readFileSync(file(ref.href), 'utf8');
       const ids = [...md.matchAll(/^###? (.+)$/gm)].map((m) => slug(m[1]));
       expect(ids, item.id).toContain(ref.id);
     }

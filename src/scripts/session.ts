@@ -14,6 +14,7 @@ const MAX_REPEATS = 3;
 const params = new URLSearchParams(location.search);
 const skill = SKILL_IDS.find((s) => s === params.get('skill'));
 const lesson = params.get('lesson');
+const home = lesson ? `/lessons/${lesson}/` : params.get('from') === 'map' ? '/map/' : '/';
 const focusTokens = params.get('focus')?.split(',') ?? [];
 
 let queue: Item[] = [];
@@ -32,6 +33,7 @@ let ups = new Map<SkillId, Level>();
 startProgress();
 const card = $('ses-card');
 const bar = $('ses-bar');
+($('ses-close') as HTMLAnchorElement).href = home;
 $('ses-title').textContent = lesson ? `Μάθημα ${lesson}` : skill ? skillById(skill).name : '5 λεπτά σήμερα';
 
 /** Everything to choose from; undefined means "all skills". */
@@ -116,7 +118,7 @@ function show() {
   card.innerHTML = '';
   card.append(
     h('p', { class: 'label ses-skill' }, `${skillById(item.skill).name}${repeat ? ' · ξανά' : ''}`),
-    h('p', { class: 'q' }, `${q.prompt.replace('ii–V–I', '<span class="nb">ii–V–I</span>')}${q.sub ? `<small>${q.sub}</small>` : ''}`),
+    h('p', { class: 'q' }, `${q.prompt.replace(/ii–V–I/i, '<span class="nb">$&</span>')}${q.sub ? `<small>${q.sub}</small>` : ''}`),
   );
   if (q.staff) card.appendChild(staffBox(renderStaff(q.staff)));
   if (q.rhythm) card.append(rhythmBox(q.rhythm), h('p', { class: 'hint' }, '<i class="key hit"></i> νέο χτύπημα <i class="key hold"></i> κρατάει <i class="key"></i> σιωπή'));
@@ -205,7 +207,7 @@ function player(q: Question) {
   const skip = button('Χωρίς ήχο τώρα', 'link-btn');
   skip.addEventListener('click', () => {
     mute = true;
-    if (skill === 'ear') return void (location.href = '/');
+    if (skill === 'ear') return void (location.href = home);
     // Swap this and every later listening question for something silent.
     const left = queue.slice(index).filter((i) => i.skill === 'ear').length;
     const others = chooseItems(getProgress(), Date.now(), left, { focus: focusItems(), avoid: [...itemsOf('ear'), ...queue].map((i) => i.id) });
@@ -239,7 +241,7 @@ function finish() {
   const row = h('div', { class: 'actions' });
   const more = button('Άλλες 10', 'btn ghost');
   more.addEventListener('click', start);
-  const done = h('a', { class: 'btn wide', href: lesson ? `/lessons/${lesson}/` : '/' }, 'Τέλος');
+  const done = h('a', { class: 'btn wide', href: home }, 'Τέλος');
   const know = h('a', { class: 'list-row know', href: '/progress/' }, '<span>Πόσο καλά τα ξέρω</span><span class="chev" aria-hidden="true">›</span>');
   row.append(more, done);
   card.append(row, know);

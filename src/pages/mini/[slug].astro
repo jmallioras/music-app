@@ -1,0 +1,43 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import '../../styles/prose.css';
+
+export async function getStaticPaths() {
+  const minis = (await getCollection('minis')).sort((a, b) => a.data.order - b.data.order);
+  return minis.map((mini, i) => ({ params: { slug: mini.id }, props: { mini, total: minis.length, prev: minis[i - 1], next: minis[i + 1] } }));
+}
+
+type Mini = CollectionEntry<'minis'>;
+interface Props {
+  mini: Mini;
+  total: number;
+  prev?: Mini;
+  next?: Mini;
+}
+const { mini, total, prev, next } = Astro.props;
+const { Content } = await render(mini);
+const { order, title, skill } = mini.data;
+---
+<Base title={title.split(':')[0]}>
+  <article>
+    <header>
+      <a class="back" href="/map/"><span aria-hidden="true" style="font-size:22px;line-height:1">‹</span> Χάρτης</a>
+      <p class="kicker">Μικρό μάθημα {order} από {total}</p>
+      <h1>{title}</h1>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+  <a class="practise" href={`/session/?skill=${skill}&from=map`}>
+    <span><b>Εξάσκησε αυτό</b><small>10 ερωτήσεις. Μετά μπαίνει και στα «5 λεπτά»</small></span>
+    <span aria-hidden="true">›</span>
+  </a>
+  <nav class="pager" aria-label="Άλλα μικρά μαθήματα">
+    {prev ? <a href={`/mini/${prev.id}/`} rel="prev"><small>← Προηγούμενο</small>{prev.data.title.split(':')[0]}</a> : <span />}
+    {next ? <a class="next" href={`/mini/${next.id}/`} rel="next"><small>Επόμενο →</small>{next.data.title.split(':')[0]}</a> : <span />}
+  </nav>
+</Base>
+
+<script>
+  import '../../scripts/lesson-page';
+</script>
